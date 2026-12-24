@@ -48,7 +48,10 @@ body[data-mode="studio"] .start-only { display: none; }
   background: radial-gradient(ellipse 60% 45% at 50% 42%, rgba(241, 237, 230, .06), transparent 70%), var(--bg);
 }
 .eyebrow { font-family: var(--latin); letter-spacing: .5em; font-size: .78rem; color: var(--muted); margin: 0 0 28px; padding-left: .5em; }
-h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(2.2rem, 7vw, 4.2rem); line-height: 1.45; letter-spacing: .12em; margin: 0 0 56px; }
+h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(2.2rem, 7vw, 4.2rem); line-height: 1.45; letter-spacing: .12em; margin: 0 0 26px; }
+.lead { font-size: .84rem; line-height: 2; color: #c9c4bb; letter-spacing: .06em; margin: 0 0 44px; }
+.sample-btn { background: none; border: 0; border-bottom: 1px solid var(--line); padding: 2px 0; margin-top: 22px; font-size: .8rem; color: var(--muted); letter-spacing: .08em; }
+.sample-btn:hover { color: var(--fg); border-color: var(--fg); }
 .pick span {
   display: inline-block; padding: 18px 54px; border: 1px solid var(--fg); border-radius: 999px;
   font-size: 1rem; letter-spacing: .3em; padding-right: calc(54px - .3em); transition: background .25s, color .25s; cursor: pointer;
@@ -62,7 +65,7 @@ h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(2.2rem, 7vw, 
 .stage { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; padding: 8px 20px 10px; }
 .poster-wrap { position: relative; }
 canvas {
-  display: block; height: min(68dvh, calc((100vw - 40px) * 1.5)); width: auto; aspect-ratio: 2 / 3;
+  display: block; height: min(61dvh, calc((100vw - 40px) * 1.5)); width: auto; aspect-ratio: 2 / 3;
   box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .04);
   cursor: grab; touch-action: none; transition: height .25s;
 }
@@ -96,6 +99,19 @@ body.guiding canvas { height: min(54dvh, calc((100vw - 40px) * 1.5)); }
 .meta-btn.star.on svg { fill: currentColor; }
 .meta-btn.pop { animation: pop .45s ease; }
 @keyframes pop { 35% { transform: scale(1.35); } }
+
+/* いまの構図のひとこと（押すと、しくみが開く） */
+.why { display: flex; align-items: baseline; justify-content: center; gap: 10px; flex-wrap: wrap; width: min(100% - 40px, 460px); margin: 0 0 8px; padding: 4px 0; background: none; border: 0; }
+.why b { font-family: var(--serif); font-weight: 500; font-size: .86rem; letter-spacing: .1em; color: var(--fg); }
+.why span { font-size: .7rem; color: var(--muted); letter-spacing: .08em; border-bottom: 1px solid var(--line); }
+.why:hover span { color: var(--fg); }
+body.guiding .why, body.editing .why { display: none; }
+.quest { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); }
+.q-head { display: flex; justify-content: space-between; font-size: .68rem; color: var(--muted); letter-spacing: .2em; }
+.q-ask { font-family: var(--serif); font-size: .9rem; line-height: 1.7; margin: 4px 0 8px !important; }
+.q-got { font-size: .78rem; line-height: 1.75; color: #d9d4cc; margin: 0 0 8px !important; }
+.quest.done .q-ask::before { content: "✓ "; color: #8ce99a; }
+.quest.done .q-ask { color: var(--muted); }
 
 /* しくみの解説 */
 .lesson { width: min(100% - 40px, 460px); margin: 0 0 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--soft); }
@@ -218,7 +234,7 @@ select option { background: var(--panel); }
 
 /* ---------- その他 ---------- */
 .toast {
-  position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); z-index: 20;
+  position: fixed; left: 50%; top: calc(58px + env(safe-area-inset-top)); transform: translate(-50%, -12px); z-index: 20; max-width: calc(100vw - 40px); text-align: center;
   background: var(--fg); color: var(--bg); padding: 10px 20px; border-radius: 999px; font-size: .82rem; letter-spacing: .1em;
   opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s;
 }
