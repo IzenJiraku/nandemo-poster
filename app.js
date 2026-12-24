@@ -47,7 +47,11 @@ async function render() {
   if (id !== renderId) return;
   draw(st);
   $(".stage").classList.remove("busy");
-  if (state.img && !render.hinted) { render.hinted = true; setTimeout(() => toast("ポスターの文字を押すと、書き換えられます", 3200), 900); }
+  if (state.img && !render.hinted) {
+    render.hinted = true;
+    let seen = false; try { seen = !!localStorage.getItem("nandemo-hinted"); localStorage.setItem("nandemo-hinted", "1"); } catch (e) {}
+    if (!seen) setTimeout(() => toast("ポスターの文字を押すと、書き換えられます", 3200), 900);
+  }
   syncControls();
 }
 function draw(st) {
@@ -221,7 +225,57 @@ function syncControls() {
 function loadFile(file) {
   if (!file || !file.type.startsWith("image/")) return;
   const img = new Image();
-  img.onload = () => {
+  img.onload = () => useImage(img);
+  img.src = URL.createObjectURL(file);
+}
+// 見本の写真：その場で描いた風景（実在の場所や人ではない）。写真がなくても試せるように
+function makeSample() {
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 1600;
+  const x = c.getContext("2d"), w = c.width, h = c.height, r = Math.random;
+  const skies = [["#f4b183", "#e8846b", "#5b4a6b"], ["#bcd9ea", "#8fb8d6", "#f3e2c4"], ["#1b2440", "#3a3f6b", "#c9785a"], ["#dfe3dc", "#b9c4bd", "#8a9a94"]];
+  const sky = skies[Math.floor(r() * skies.length)], horizon = h * (0.52 + r() * 0.16);
+  const g = x.createLinearGradient(0, 0, 0, horizon);
+  g.addColorStop(0, sky[0]); g.addColorStop(0.6, sky[1]); g.addColorStop(1, sky[2]);
+  x.fillStyle = g; x.fillRect(0, 0, w, h);
+  // 太陽／月
+  const sx = w * (0.2 + r() * 0.6), sy = horizon * (0.35 + r() * 0.45), sr = 50 + r() * 60;
+  const glow = x.createRadialGradient(sx, sy, sr * 0.6, sx, sy, sr * 5);
+  glow.addColorStop(0, "rgba(255,244,220,.55)"); glow.addColorStop(1, "rgba(255,244,220,0)");
+  x.fillStyle = glow; x.fillRect(0, 0, w, horizon);
+  x.fillStyle = "#fff6e2"; x.beginPath(); x.arc(sx, sy, sr, 0, 7); x.fill();
+  // 遠くの山なみ
+  for (let k = 0; k < 3; k++) {
+    x.fillStyle = `rgba(${40 + k * 8},${48 + k * 6},${72 - k * 8},${0.35 + k * 0.25})`;
+    x.beginPath(); x.moveTo(0, horizon);
+    const p1 = r() * 9, p2 = r() * 9;
+    for (let i = 0; i <= w; i += 20) x.lineTo(i, horizon - (60 - k * 14) - Math.sin(i / (170 - k * 30) + p1) * (46 - k * 10) - Math.sin(i / 61 + p2) * 12);
+    x.lineTo(w, horizon); x.fill();
+  }
+  // 手前：海か野原
+  const sea = r() < 0.5;
+  const fg = x.createLinearGradient(0, horizon, 0, h);
+  if (sea) { fg.addColorStop(0, sky[2]); fg.addColorStop(1, "#1d2a3a"); } else { fg.addColorStop(0, "#6f7a52"); fg.addColorStop(1, "#262b1f"); }
+  x.fillStyle = fg; x.fillRect(0, horizon, w, h - horizon);
+  if (sea) {
+    for (let i = 0; i < 90; i++) {
+      const yy = horizon + Math.pow(r(), 1.6) * (h - horizon), ww = (20 + r() * 90) * (0.4 + (yy - horizon) / (h - horizon));
+      x.fillStyle = `rgba(255,240,215,${0.08 + r() * 0.3})`;
+      x.fillRect(sx + (r() - 0.5) * (60 + (yy - horizon) * 0.5) - ww / 2, yy, ww, 3);
+    }
+  } else {
+    x.strokeStyle = "rgba(20,24,16,.5)"; x.lineWidth = 2;
+    for (let i = 0; i < 500; i++) { const xx = r() * w, yy = horizon + 20 + Math.pow(r(), 0.7) * (h - horizon), l = 12 + (yy - horizon) * 0.05; x.beginPath(); x.moveTo(xx, yy); x.lineTo(xx + (r() - 0.5) * 8, yy - l); x.stroke(); }
+    x.strokeStyle = "rgba(235,225,200,.55)"; x.lineWidth = 26; x.beginPath(); x.moveTo(w * 0.5, h); x.quadraticCurveTo(w * (0.3 + r() * 0.4), horizon + (h - horizon) * 0.45, w * (0.4 + r() * 0.2), horizon + 6); x.stroke();
+  }
+  // ぽつんと立つ電柱か木（主役になるもの）
+  const px = w * (r() < 0.5 ? 0.28 + r() * 0.1 : 0.62 + r() * 0.1), py = horizon + (h - horizon) * 0.3;
+  x.strokeStyle = x.fillStyle = "#15171a"; x.lineWidth = 9; x.beginPath(); x.moveTo(px, py); x.lineTo(px, py - 330); x.stroke();
+  if (r() < 0.5) { x.lineWidth = 6; x.beginPath(); x.moveTo(px - 60, py - 290); x.lineTo(px + 60, py - 290); x.moveTo(px - 44, py - 250); x.lineTo(px + 44, py - 250); x.stroke(); }
+  else { for (let i = 0; i < 26; i++) { x.beginPath(); x.arc(px + (r() - 0.5) * 150, py - 300 + (r() - 0.5) * 130, 30 + r() * 34, 0, 7); x.fill(); } }
+  return c;
+}
+function useImage(img) {
+  {
     if (state.started) commit();
     state.img = img; state.focusX = 50; state.focusY = 50; state.zoom = 1;
     document.body.dataset.mode = "studio";
@@ -232,8 +286,7 @@ function loadFile(file) {
       syncFields(); syncChips();
     }
     render();
-  };
-  img.src = URL.createObjectURL(file);
+  }
 }
 
 // ポスターを直接さわって写真を動かす：ドラッグで移動、ピンチ／ホイールで拡大、ダブルタップで戻す。
@@ -383,20 +436,21 @@ function lessonMetrics() {
       for (let i = Math.max(0, Math.floor(b.x0 / W * N)); i < Math.min(N, Math.ceil(b.x1 / W * N)); i++) grid[j * N + i] = 1;
   }
   const area = Math.round((grid.reduce((a, v) => a + v, 0) / grid.length) * 100);
-  const jump = minS < Infinity && minS > 0 ? (maxS / minS).toFixed(1) : "–";
-  return { area, jump };
+  const ratio = minS < Infinity && minS > 0 ? maxS / minS : 0;
+  return { area, jump: ratio, jumpText: ratio ? ratio.toFixed(1) : "–" };
 }
 function syncLesson() {
   const box = $("#lesson");
   box.hidden = !state.guide;
   document.body.classList.toggle("guiding", state.guide);
   $("#guide-toggle").setAttribute("aria-pressed", state.guide);
+  $("#why-name").textContent = (LESSONS[state.usedLayout] || [""])[0];
   if (!state.guide) { gx.clearRect(0, 0, W, H); return; }
   const [name, body] = LESSONS[state.usedLayout] || ["", ""];
   $("#l-name").textContent = name;
   $("#l-body").textContent = body;
   const m = lessonMetrics();
-  $("#l-metrics").textContent = `文字の面積 ${m.area}%　大小の差 ${m.jump}倍`;
+  $("#l-metrics").textContent = `文字の面積 ${m.area}%　大小の差 ${m.jumpText}倍`;
   $("#l-metrics").title = "大小の差（ジャンプ率）＝いちばん大きい文字 ÷ いちばん小さい文字";
   $("#l-reset").hidden = !Object.values(state.offsets).some((o) => o[0] || o[1]);
   const hid = $("#l-hidden"); hid.innerHTML = "";
@@ -407,6 +461,63 @@ function syncLesson() {
     b.addEventListener("click", () => toggleHidden(r));
     hid.appendChild(b);
   }
+  syncQuest(m);
+}
+// ---------------------------------------------------------------------
+// お題：小さな課題をやってみると、そのコツがひとこと返ってくる
+// ---------------------------------------------------------------------
+const VERTICAL = ["vright", "vleft", "vcenter", "sideband"];
+const QUESTS = [
+  { id: "minus3", ask: "項目を3つ消して、それでも映画に見えるか試す", ok: () => state.hidden.size >= 3,
+    got: "消しても成り立つのは、残したものが強いから。情報は少ないほど、ひとつずつが重くなります。" },
+  { id: "notitle", ask: "タイトルを消してみる", ok: () => state.hidden.has("title"),
+    got: "題名がなくても、写真とコピーだけで雰囲気は伝わります。何を残すかで、ポスターの性格が決まります。" },
+  { id: "air", ask: "文字の面積を 5% 以下にする", ok: (m) => m.area <= 5,
+    got: "文字が減ると、写真と余白が語りはじめます。静かに見せたいときは、まず文字の面積を減らします。" },
+  { id: "loud", ask: "文字の面積が 20% を超える構図を探す（‹ › やジャンルを切り替えて）", ok: (m) => m.area >= 20,
+    got: "文字が面を占めると、にぎやかで力強い印象に。大きな文字は、読むものであり、絵でもあります。" },
+  { id: "jump", ask: "大小の差が 10倍 以上の構図を探す（‹ › やジャンルを切り替えて）", ok: (m) => m.jump >= 10,
+    got: "いちばん大きい文字と小さい文字の差がジャンプ率。差が大きいほど劇的で、目を引く画面になります。" },
+  { id: "calm", ask: "大小の差を 4倍 以下にする（いちばん小さい文字を消すと？）", ok: (m) => m.jump > 0 && m.jump <= 4,
+    got: "ジャンプ率が小さいと、落ち着いて上品に見えます。静かな映画のポスターは、文字の差も静かです。" },
+  { id: "third", ask: "タイトルを動かして、三分割の横線の上に置く", ok: () => {
+      const t = groupBoxes().title, o = state.offsets.title;
+      if (!t || !o || !(o[0] || o[1])) return false;
+      const cy = (t.y0 + t.y1) / 2;
+      return Math.min(Math.abs(cy - H / 3), Math.abs(cy - (H * 2) / 3)) < H * 0.025;
+    },
+    got: "三分割の線は、真ん中から少しずれた落ち着く場所。置き場所に迷ったら、まずこの線に合わせます。" },
+  { id: "vertical", ask: "縦書きの構図に切り替える（‹ › で探す）", ok: () => VERTICAL.includes(state.usedLayout),
+    got: "同じ言葉でも、縦に組むと読む速さがゆっくりになります。縦書きは日本語のポスターならではの武器。" },
+  { id: "edge", ask: "公開日を、余白の点線の外まで動かしてみる", ok: () => {
+      const d = groupBoxes().date;
+      return !!d && (d.x0 < M - 8 || d.x1 > W - M + 8 || d.y0 < M - 8 || d.y1 > H - M + 8);
+    },
+    got: "端に寄りすぎた文字は、窮屈で落ちそうに見えませんか。余白の線は「ここから内側に置く」という約束です。" },
+];
+const quest = { id: null, done: false, cleared: new Set() };
+try { quest.cleared = new Set(JSON.parse(localStorage.getItem("nandemo-quests") || "[]")); } catch (e) {}
+function nextQuest() {
+  const m = lessonMetrics();
+  let pool = QUESTS.filter((q) => q.id !== quest.id && !q.ok(m));
+  const fresh = pool.filter((q) => !quest.cleared.has(q.id));
+  if (fresh.length) pool = fresh;
+  if (!pool.length) pool = QUESTS.filter((q) => q.id !== quest.id);
+  quest.id = pool[Math.floor(Math.random() * pool.length)].id; quest.done = false;
+}
+function syncQuest(m) {
+  if (!quest.id) nextQuest();
+  const q = QUESTS.find((v) => v.id === quest.id);
+  if (!quest.done && q.ok(m)) {
+    quest.done = true; quest.cleared.add(q.id);
+    try { localStorage.setItem("nandemo-quests", JSON.stringify([...quest.cleared])); } catch (e) {}
+    toast("お題クリア", 1600);
+  }
+  $("#quest").classList.toggle("done", quest.done);
+  $("#q-ask").textContent = q.ask;
+  $("#q-got").textContent = q.got; $("#q-got").hidden = !quest.done;
+  $("#q-next").textContent = quest.done ? "次のお題" : "別のお題";
+  $("#q-count").textContent = `${quest.cleared.size} / ${QUESTS.length}`;
 }
 function tapToHide(x, y) { const r = hitRole(x, y); if (r) toggleHidden(r); }
 function hitRole(x, y) {
@@ -549,7 +660,11 @@ $("#lay-prev").addEventListener("click", () => stepLayout(-1));
 $("#lay-next").addEventListener("click", () => stepLayout(1));
 $("#keep").addEventListener("click", () => { if (!$("#keep").classList.contains("on")) addToBasket(); });
 $("#l-reset").addEventListener("click", () => { commit(); state.offsets = {}; render(); });
-$("#guide-toggle").addEventListener("click", () => { state.guide = !state.guide; syncLesson(); drawGuide(); });
+const toggleGuide = () => { state.guide = !state.guide; syncLesson(); drawGuide(); };
+$("#guide-toggle").addEventListener("click", toggleGuide);
+$("#why").addEventListener("click", toggleGuide);
+$("#q-next").addEventListener("click", () => { nextQuest(); syncQuest(lessonMetrics()); });
+$("#try-sample").addEventListener("click", () => useImage(makeSample()));
 document.querySelectorAll("[data-hide]").forEach((b) => b.addEventListener("click", () => toggleHidden(b.dataset.hide)));
 $("#save").addEventListener("click", () => canvas.toBlob((b) => saveBlob(b, `${state.content.title || "poster"}.png`), "image/png"));
 
@@ -583,4 +698,4 @@ syncFields(); syncChips();
 render();
 
 // 確認用
-window.nandemo = { state, render, LAYOUTS, STYLES, GENRES, setGenre, loadFile, undo };
+window.nandemo = { state, render, LAYOUTS, STYLES, GENRES, QUESTS, quest, lessonMetrics, setGenre, loadFile, undo };
