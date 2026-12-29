@@ -565,7 +565,7 @@ function toast(msg, ms = 1800) {
 }
 
 // =====================================================================
-// お気に入り（気になるポスターを端末に保存しておく）
+// 上映表（入れたポスターを端末に保存しておく）
 // =====================================================================
 const Basket = {
   db: null, mem: [],
@@ -599,15 +599,31 @@ async function addToBasket() {
   await Basket.add({ blob, design, title: state.content.title, genre: GENRES[state.genre].label, layout: LAYOUTS[state.usedLayout].label, created: Date.now() });
   const btn = $("#keep");
   btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop", "on");
-  toast("お気に入りに入れました");
+  const d = new Date();
+  toast(`${d.getMonth() + 1}月${d.getDate()}日の一本として、上映表に入れました`, 2400);
   updateBasketCount();
 }
+// 上映表：入れたポスターを「その日に公開された一本」として日付で並べる
+const DOW_JA = ["日", "月", "火", "水", "木", "金", "土"], DOW_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 async function updateBasketCount() {
-  const n = (await Basket.all()).length;
+  const items = await Basket.all(), n = items.length;
   $("#basket-count").textContent = n;
   $("#open-basket").classList.toggle("has", n > 0);
+  // はじめの画面：今日の日付と、今日の一本があるかどうか
+  const now = new Date(), p2 = (v) => String(v).padStart(2, "0");
+  $("#today").textContent = `${now.getFullYear()}.${p2(now.getMonth() + 1)}.${p2(now.getDate())} ${DOW_EN[now.getDay()]}`;
+  const st = $("#today-status");
+  st.hidden = n === 0;
+  if (n) {
+    const days = new Set(items.map((i) => dayKey(i.created))).size;
+    const today = items.filter((i) => dayKey(i.created) === dayKey(now)).sort((a, b) => b.created - a.created)[0];
+    st.textContent = today ? `本日の一本　『${today.title}』` : "今日の一本は、まだありません";
+    const sm = document.createElement("small"); sm.textContent = `これまで ${days}日・${n}本　上映表を見る`;
+    st.appendChild(sm);
+  }
 }
-// お気に入りの「構成」（ジャンル・構図・書体・色調・消した項目・動かした位置）を今の写真に当てはめる
+// 上映表の一本の「構成」（ジャンル・構図・書体・色調・消した項目・動かした位置）を今の写真に当てはめる
 function applyDesign(d) {
   commit();
   const changeGenre = d.genre !== state.genre;
@@ -621,18 +637,32 @@ let basketUrls = [];
 async function renderBasket() {
   basketUrls.forEach((u) => URL.revokeObjectURL(u)); basketUrls = [];
   const items = (await Basket.all()).sort((a, b) => b.created - a.created);
-  const grid = $("#basket-grid");
-  grid.innerHTML = "";
+  const box = $("#basket-grid");
+  box.innerHTML = ""; box.className = "";
   $("#basket-empty").hidden = items.length > 0;
+  $("#basket-sum").textContent = items.length ? `${new Set(items.map((i) => dayKey(i.created))).size}日・${items.length}本。` : "";
+  const todayKey = dayKey(Date.now());
+  let grid = null, monthKey = "";
   for (const it of items) {
+    const d = new Date(it.created), mk = `${d.getFullYear()}年${d.getMonth() + 1}月`;
+    if (mk !== monthKey) {
+      monthKey = mk;
+      const h = document.createElement("h3"); h.className = "month";
+      const cnt = items.filter((i) => { const e = new Date(i.created); return e.getFullYear() === d.getFullYear() && e.getMonth() === d.getMonth(); }).length;
+      h.innerHTML = "<span></span><span></span>"; h.firstChild.textContent = mk; h.lastChild.textContent = `${cnt}本`;
+      box.appendChild(h);
+      grid = document.createElement("div"); grid.className = "basket-grid"; box.appendChild(grid);
+    }
     const url = URL.createObjectURL(it.blob); basketUrls.push(url);
     const card = document.createElement("figure");
-    card.className = "kept";
-    card.innerHTML = `<img alt=""><figcaption><span class="t"></span><span class="m"></span></figcaption>
+    card.className = "kept" + (dayKey(it.created) === todayKey ? " today" : "");
+    card.innerHTML = `<p class="day"><b></b><span></span></p><img alt=""><figcaption><span class="t"></span><span class="m"></span></figcaption>
       <div class="kept-actions"><button type="button" class="use">この構成を使う</button><button type="button" class="save">保存</button><button type="button" class="del">削除</button></div>`;
     card.querySelector("img").src = url;
     card.querySelector("img").alt = it.title;
     card.querySelector(".t").textContent = it.title;
+    card.querySelector(".day b").textContent = d.getDate();
+    card.querySelector(".day span").textContent = `${DOW_JA[d.getDay()]}${dayKey(it.created) === todayKey ? "　本日公開" : ""}`;
     card.querySelector(".m").textContent = `${it.genre} ／ ${it.layout}`;
     const use = card.querySelector(".use");
     if (!it.design || !state.img) use.remove();
@@ -678,7 +708,9 @@ $("#close-edit").addEventListener("click", () => sheet.close());
 sheet.addEventListener("close", () => document.body.classList.remove("editing"));
 
 const basket = $("#basket");
-$("#open-basket").addEventListener("click", async () => { await renderBasket(); basket.showModal(); });
+const openBasket = async () => { await renderBasket(); basket.showModal(); };
+$("#open-basket").addEventListener("click", openBasket);
+$("#today-status").addEventListener("click", openBasket);
 $("#close-basket").addEventListener("click", () => basket.close());
 basket.addEventListener("click", (e) => { if (e.target === basket) basket.close(); });
 
