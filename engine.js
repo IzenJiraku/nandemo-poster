@@ -1,4 +1,4 @@
-// なんでもポスター：写真の色調加工＋日本語組版をブラウザ内だけで行う。
+// ONE DAY, ONE FILM：写真の色調加工＋日本語組版をブラウザ内だけで行う。
 // 「ジャンル（色・書体・装飾）」と「構図（文字の置き方）」を分けて、自由に組み合わせる。
 const W = 1200, H = 1800;
 const canvas = document.getElementById("poster");
@@ -372,7 +372,7 @@ function drawCast(c, x, y, { size = 36, align = "center", maxW = W * 0.88, onPap
 }
 function creditsText(c) {
   const s = c.staff || {};
-  return [`監督・脚本　${c.director}`, s.photo && `撮影　${s.photo}`, s.music && `音楽　${s.music}`, s.edit && `編集　${s.edit}`, "製作　なんでもポスター製作委員会"]
+  return [`監督・脚本　${c.director}`, s.photo && `撮影　${s.photo}`, s.music && `音楽　${s.music}`, s.edit && `編集　${s.edit}`, "製作　一日一本製作委員会"]
     .filter(Boolean).join("　　");
 }
 function drawCredits(c, x, y, { size = 22, align = "center", maxW = W * 0.86, onPaper = false } = {}) {
@@ -384,9 +384,9 @@ function drawCredits(c, x, y, { size = 22, align = "center", maxW = W * 0.86, on
 // 洋画のポスター下部によくある、縦長に詰めたクレジットの塊（ビリングブロック）
 function billingBlock(c, x, y, w, { color = "#fff", align = "center", lines = 3, size = 26 } = {}) {
   const s = c.staff || {};
-  const parts = [`なんでもポスター製作委員会 提供`, `${castList(c).join("　")}`, `監督・脚本 ${c.director}`,
+  const parts = [`一日一本製作委員会 提供`, `${castList(c).join("　")}`, `監督・脚本 ${c.director}`,
     s.photo && `撮影 ${s.photo}`, s.music && `音楽 ${s.music}`, s.edit && `編集 ${s.edit}`, s.art && `美術 ${s.art}`,
-    `製作 なんでもポスター製作委員会`, `配給 銀杏ピクチャーズ`];
+    `製作 一日一本製作委員会`, `配給 銀杏ピクチャーズ`];
   const all = parts.filter(Boolean).join("　");
   // 横 0.62 倍に縮めて「長体」をかけ、指定の行数に収める
   const sx = 0.62;

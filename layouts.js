@@ -373,9 +373,9 @@ const LAYOUTS = {
       ctx.fillStyle = "#f1ede6";
       for (const sx of [55, W - 95]) for (let y = 40; y < H - 40; y += 70) { ctx.beginPath(); ctx.roundRect(sx, y, 40, 44, 6); ctx.fill(); }
       ctx.save(); ctx.fillStyle = "#e88a2a"; setFont(700, 20, "'Noto Sans JP'");
-      ctx.translate(132, H * 0.5); ctx.rotate(-Math.PI / 2); ctx.fillText("NANDEMO 400  ▸ 12A", 0, 0); ctx.restore();
+      ctx.translate(132, H * 0.5); ctx.rotate(-Math.PI / 2); ctx.fillText("ONE DAY 400  ▸ 12A", 0, 0); ctx.restore();
       ctx.save(); ctx.fillStyle = "#e88a2a"; setFont(700, 20, "'Noto Sans JP'");
-      ctx.translate(W - 120, H * 0.3); ctx.rotate(Math.PI / 2); ctx.fillText("▸ 13  NANDEMO SAFETY FILM", 0, 0); ctx.restore();
+      ctx.translate(W - 120, H * 0.3); ctx.rotate(Math.PI / 2); ctx.fillText("▸ 13  ONE DAY SAFETY FILM", 0, 0); ctx.restore();
       const saved = S; S = { ...S, autoInk: false };
       drawTagline(c, W / 2, 105, { size: 30, maxW: fw });
       drawTitle(c, W / 2, fy + fh + 150, { size: 110, maxW: fw });
@@ -407,7 +407,7 @@ const LAYOUTS = {
       as("credits", () => {
         text("DIRECTED BY", W / 2 + 30, top - 105, { weight: 700, size: 16, align: "left", color: S.ink, spacing: 0.3 });
         text(c.director, W / 2 + 30, top - 62, { weight: 500, size: 24, align: "left", color: S.ink });
-        text("なんでもポスター製作委員会", W / 2 + 30, top - 26, { weight: 400, size: 16, align: "left", color: S.ink });
+        text("一日一本製作委員会", W / 2 + 30, top - 26, { weight: 400, size: 16, align: "left", color: S.ink });
       });
     },
   },

@@ -4,38 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d0d0c">
-<title>なんでもポスター</title>
-<meta name="description" content="写真を入れるだけで、映画のポスターになる。">
+<title>ONE DAY, ONE FILM</title>
+<meta name="description" content="今日の一枚が、今日公開の映画ポスターになる。一日一本、自分だけの上映表が溜まっていく。回して、動かして、消して遊ぶうちに、文字の置き方と余白のコツが見えてくる遊び場。無料・ログインなし・写真は送信されません。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dela+Gothic+One&family=DotGothic16&family=Gowun+Batang&family=Hina+Mincho&family=Kaisei+Decol:wght@700&family=Klee+One:wght@600&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@300;400;500;700;900&family=Noto+Sans+KR:wght@700;900&family=Noto+Serif+JP:wght@300;500;700;900&family=Noto+Serif+TC:wght@600&family=Orbitron:wght@700&family=RocknRoll+One&family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Boku&family=Yuji+Syuku&family=Zen+Maru+Gothic:wght@700&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Bodoni+Moda:wght@500;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Dela+Gothic+One&family=DotGothic16&family=Gowun+Batang&family=Hina+Mincho&family=Kiwi+Maru:wght@300;400&family=Kaisei+Decol:wght@700&family=Klee+One:wght@600&family=Mochiy+Pop+One&family=Noto+Sans+JP:wght@300;400;500;700;900&family=Noto+Sans+KR:wght@700;900&family=Noto+Serif+JP:wght@300;500;700;900&family=Noto+Serif+TC:wght@600&family=Orbitron:wght@700&family=RocknRoll+One&family=Shippori+Mincho+B1:wght@600;800&family=Yuji+Boku&family=Yuji+Syuku&family=Zen+Maru+Gothic:wght@700&family=Zen+Old+Mincho:wght@700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-mode="start">
 
 <header class="bar">
-  <span class="logo">なんでもポスター</span>
   <div class="bar-right">
     <label class="link studio-only">
       <input type="file" accept="image/*">
       <span>写真を変える</span>
     </label>
-    <button id="open-basket" type="button" class="basket-link" aria-label="お気に入りを見る">
+    <button id="open-basket" type="button" class="basket-link" aria-label="上映表を見る">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8Z"/></svg>
-      <span>お気に入り</span><span id="basket-count" class="count">0</span>
+      <span>上映表</span><span id="basket-count" class="count">0</span>
     </button>
   </div>
 </header>
 
 <!-- はじめの画面：写真を選ぶだけ -->
 <main class="start start-only">
-  <p class="eyebrow">NANDEMO POSTER</p>
-  <h1>その一枚を、<br>映画にする。</h1>
+  <p id="today" class="eyebrow"></p>
+  <h1>ONE DAY, ONE FILM</h1>
   <label class="pick">
-    <input id="photo" type="file" accept="image/*">
-    <span>写真をえらぶ</span>
+    <input id="photo" type="file" accept="image/*" aria-label="写真をえらぶ">
+    <span><i aria-hidden="true"></i>CHOOSE A PHOTO</span>
   </label>
-  <p class="fine">ドラッグ＆ドロップでもOK。<br>写真は端末の外に送信されません。</p>
 </main>
 
 <!-- ポスターの画面 -->
@@ -58,13 +56,20 @@
       <span id="layout-now" class="now"></span>
       <button id="lay-next" type="button" class="arrow" aria-label="次の構図">›</button>
     </div>
-    <button id="keep" type="button" class="meta-btn star" aria-label="お気に入りに入れる" title="お気に入りに入れる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8Z"/></svg></button>
+    <button id="keep" type="button" class="meta-btn star" aria-label="今日の一本として上映表に入れる" title="上映表に入れる"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.6L12 16.5l-5.1 2.7 1-5.6-4.1-4 5.7-.8Z"/></svg></button>
   </div>
+  <button id="why" type="button" class="why"><b id="why-name"></b><span>なぜ、この配置？</span></button>
   <section id="lesson" class="lesson" hidden aria-live="polite">
     <p class="l-head"><b id="l-name"></b><span id="l-metrics"></span></p>
     <p id="l-body" class="l-body"></p>
     <p class="l-hint">文字やマークは<b>ドラッグで移動</b>、<b>押すと消えます</b>。<button id="l-reset" type="button" class="restore" hidden>配置を戻す</button></p>
     <p class="l-hint">消した項目　<span id="l-hidden"></span></p>
+    <div id="quest" class="quest">
+      <p class="q-head"><span>お題</span><span id="q-count"></span></p>
+      <p id="q-ask" class="q-ask"></p>
+      <p id="q-got" class="q-got" hidden></p>
+      <button id="q-next" type="button" class="restore">別のお題</button>
+    </div>
   </section>
   <nav id="genres" class="genres" aria-label="ジャンル"></nav>
 
@@ -92,14 +97,14 @@
       <button id="close-edit" type="button" class="close">完了</button>
     </div>
 
-    <div class="field" data-role="title"><button type="button" class="vis" data-hide="title" aria-pressed="true" title="押すと消えます／戻ります">タイトル</button><input id="f-title" aria-label="タイトル" autocomplete="off"><button type="button" data-roll="title" aria-label="タイトルを別の案にする" title="別の案にする">↻</button></div>
+    <div class="field" data-role="title"><button type="button" class="vis" data-hide="title" aria-pressed="true" title="押すと消えます／戻ります">タイトル</button><input id="f-title" aria-label="タイトル" placeholder="タイトルを書く" autocomplete="off"><button type="button" data-roll="title" aria-label="タイトルを別の案にする" title="別の案にする">↻</button></div>
     <div class="field" data-role="en"><button type="button" class="vis" data-hide="en" aria-pressed="true" title="押すと消えます／戻ります">サブ</button><input id="f-en" aria-label="サブ" autocomplete="off"><button type="button" data-roll="en" aria-label="サブタイトルを別の案にする" title="別の案にする">↻</button></div>
-    <div class="field" data-role="tagline"><button type="button" class="vis" data-hide="tagline" aria-pressed="true" title="押すと消えます／戻ります">コピー</button><input id="f-tagline" aria-label="コピー" autocomplete="off"><button type="button" data-roll="tagline" aria-label="コピーを別の案にする" title="別の案にする">↻</button></div>
+    <div class="field" data-role="tagline"><button type="button" class="vis" data-hide="tagline" aria-pressed="true" title="押すと消えます／戻ります">コピー</button><input id="f-tagline" aria-label="コピー" placeholder="キャッチコピーを書く" autocomplete="off"><button type="button" data-roll="tagline" aria-label="コピーを別の案にする" title="別の案にする">↻</button></div>
     <div class="field" data-role="cast"><button type="button" class="vis" data-hide="cast" aria-pressed="true" title="押すと消えます／戻ります">キャスト</button><input id="f-cast" aria-label="キャスト" placeholder="読点で区切る" autocomplete="off"><button type="button" data-roll="cast" aria-label="キャストを別の案にする" title="別の案にする">↻</button></div>
     <div class="field" data-role="credits"><button type="button" class="vis" data-hide="credits" aria-pressed="true" title="押すと消えます／戻ります">監督</button><input id="f-director" aria-label="監督" autocomplete="off"><button type="button" data-roll="director" aria-label="監督を別の案にする" title="別の案にする">↻</button></div>
     <div class="field" data-role="date"><button type="button" class="vis" data-hide="date" aria-pressed="true" title="押すと消えます／戻ります">公開日</button><input id="f-date" aria-label="公開日" autocomplete="off"><button type="button" data-roll="date" aria-label="公開日を別の案にする" title="別の案にする">↻</button></div>
     <div class="field" data-role="extras"><button type="button" class="vis" data-hide="extras" aria-pressed="true" title="押すと消えます／戻ります">映画祭・評</button><span class="fixed-note">ジャンルによって出ます</span><span></span></div>
-    <p class="fine mine-note">項目名を押すと、ポスターから消えます。もう一度押すと戻ります。</p>
+    <p class="fine mine-note">タイトルとコピーは、書くまで仮の案がポスターに出ます。項目名を押すと、ポスターから消えます。もう一度押すと戻ります。</p>
     <p id="mine-note" class="fine mine-note" hidden>● のついた項目は、ジャンルを変えてもそのまま残ります。</p>
     <button id="text-random" type="button" class="text-btn">文字だけ入れ替える</button>
 
@@ -113,15 +118,15 @@
   </div>
 </dialog>
 
-<!-- お気に入り -->
-<dialog id="basket" class="basket" aria-label="お気に入り">
+<!-- 上映表：入れたポスターが日付順に並ぶ -->
+<dialog id="basket" class="basket" aria-label="上映表">
   <div class="basket-in">
     <div class="sheet-head">
-      <h2>お気に入り</h2>
+      <h2>上映表</h2>
       <button id="close-basket" type="button" class="close">閉じる</button>
     </div>
-    <p class="fine tight">この端末のブラウザの中にだけ保存されます。</p>
-    <p id="basket-empty" class="empty">まだ何もありません。<br>ポスターの下の <b>☆</b> で入れられます。</p>
+    <p class="fine tight"><span id="basket-sum"></span>この端末のブラウザの中にだけ保存されます。</p>
+    <p id="basket-empty" class="empty">まだ上映がありません。<br>ポスターの下の <b>☆</b> で、今日の一本を入れられます。</p>
     <div id="basket-grid" class="basket-grid"></div>
   </div>
 </dialog>

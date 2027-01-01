@@ -1,4 +1,4 @@
-// なんでもポスター：画面の操作（engine.js / layouts.js / styles.js / data.js を使う）
+// ONE DAY, ONE FILM：画面の操作（engine.js / layouts.js / styles.js / data.js を使う）
 
 const state = {
   img: null, started: false,
@@ -41,13 +41,12 @@ async function render() {
   const st = effectiveStyle();
   const c = state.content;
   const str = [c.title, c.en, c.tagline, c.cast, c.director, c.date, c.note || "", JSON.stringify(c.reviews || ""), JSON.stringify(c.festivals || ""), JSON.stringify(c.staff || "")].join("")
-    + "監督脚本撮影音楽編集美術製作提供配給なんでもポスター委員会銀杏ピクチャーズ出演대개봉“”―ADMITONESEATNo.0123456789";
+    + "監督脚本撮影音楽編集美術製作提供配給一日一本製作委員会銀杏ピクチャーズ出演대개봉“”―ADMITONESEATNo.0123456789";
   await loadFonts(fontSpecsFor(st), str);
   clearTimeout(busyTimer);
   if (id !== renderId) return;
   draw(st);
   $(".stage").classList.remove("busy");
-  if (state.img && !render.hinted) { render.hinted = true; setTimeout(() => toast("ポスターの文字を押すと、書き換えられます", 3200), 900); }
   syncControls();
 }
 function draw(st) {
@@ -63,6 +62,7 @@ function draw(st) {
   // 消している項目は空にして渡す（構図側で直接使っている所もあるため）
   const c = { ...state.content, note: GENRES[state.genre].rating ? state.content.note : null };
   const hd = state.hidden;
+  if (enIsStale()) c.en = "";
   for (const f of ["title", "en", "tagline", "cast", "date"]) if (hd.has(f)) c[f] = "";
   if (hd.has("date")) c.note = null;
   if (hd.has("extras")) { c.reviews = []; c.festivals = []; }
@@ -116,7 +116,15 @@ function freshContent(g) {
   }
   return c;
 }
-function syncFields() { for (const f of FIELDS) $(`#f-${f}`).value = state.content[f]; markEdited(); }
+// タイトルとコピーは自分で書くのが基本。書くまでは欄を空にして、ポスターには仮の案を出しておく
+const OWN = ["title", "tagline"];
+const enIsStale = () => state.edited.has("title") && !state.edited.has("en"); // 自分の題に、仮の英題は合わない
+function fieldValue(f) {
+  if (OWN.includes(f) && !state.edited.has(f)) return "";
+  if (f === "en" && enIsStale()) return "";
+  return state.content[f];
+}
+function syncFields() { for (const f of FIELDS) $(`#f-${f}`).value = fieldValue(f); markEdited(); }
 function markEdited() {
   for (const f of FIELDS) $(`#f-${f}`).closest(".field").classList.toggle("mine", state.edited.has(f));
   $("#mine-note").hidden = state.edited.size === 0;
@@ -181,6 +189,13 @@ function onInput(e) {
   const f = e.target.id.slice(2);
   state.content[f] = e.target.value;
   state.edited.add(f);
+  if (OWN.includes(f) && !e.target.value.trim()) {
+    // 消したら仮の案に戻す
+    const r = randomContent(state.genre, futureDate());
+    state.edited.delete(f); state.content[f] = r[f];
+    if (f === "title" && !state.edited.has("en")) state.content.en = r.en;
+  }
+  if (f === "title" && document.activeElement !== $("#f-en")) $("#f-en").value = fieldValue("en");
   markEdited();
   clearTimeout(typingTimer);
   typingTimer = setTimeout(() => { typingCommitted = false; render(); }, 220);
@@ -221,7 +236,12 @@ function syncControls() {
 function loadFile(file) {
   if (!file || !file.type.startsWith("image/")) return;
   const img = new Image();
-  img.onload = () => {
+  img.onload = () => useImage(img);
+  img.src = URL.createObjectURL(file);
+}
+function useImage(img, own = true) {
+  {
+    const first = !state.started;
     if (state.started) commit();
     state.img = img; state.focusX = 50; state.focusY = 50; state.zoom = 1;
     document.body.dataset.mode = "studio";
@@ -231,9 +251,9 @@ function loadFile(file) {
       state.genre = pickGenre(); state.content = freshContent(state.genre);
       syncFields(); syncChips();
     }
-    render();
-  };
-  img.src = URL.createObjectURL(file);
+    // 自分の写真を入れたら、まず題名を書くところから
+    render().then(() => { if (own && first) openSheet("title"); });
+  }
 }
 
 // ポスターを直接さわって写真を動かす：ドラッグで移動、ピンチ／ホイールで拡大、ダブルタップで戻す。
@@ -383,20 +403,21 @@ function lessonMetrics() {
       for (let i = Math.max(0, Math.floor(b.x0 / W * N)); i < Math.min(N, Math.ceil(b.x1 / W * N)); i++) grid[j * N + i] = 1;
   }
   const area = Math.round((grid.reduce((a, v) => a + v, 0) / grid.length) * 100);
-  const jump = minS < Infinity && minS > 0 ? (maxS / minS).toFixed(1) : "–";
-  return { area, jump };
+  const ratio = minS < Infinity && minS > 0 ? maxS / minS : 0;
+  return { area, jump: ratio, jumpText: ratio ? ratio.toFixed(1) : "–" };
 }
 function syncLesson() {
   const box = $("#lesson");
   box.hidden = !state.guide;
   document.body.classList.toggle("guiding", state.guide);
   $("#guide-toggle").setAttribute("aria-pressed", state.guide);
+  $("#why-name").textContent = (LESSONS[state.usedLayout] || [""])[0];
   if (!state.guide) { gx.clearRect(0, 0, W, H); return; }
   const [name, body] = LESSONS[state.usedLayout] || ["", ""];
   $("#l-name").textContent = name;
   $("#l-body").textContent = body;
   const m = lessonMetrics();
-  $("#l-metrics").textContent = `文字の面積 ${m.area}%　大小の差 ${m.jump}倍`;
+  $("#l-metrics").textContent = `文字の面積 ${m.area}%　大小の差 ${m.jumpText}倍`;
   $("#l-metrics").title = "大小の差（ジャンプ率）＝いちばん大きい文字 ÷ いちばん小さい文字";
   $("#l-reset").hidden = !Object.values(state.offsets).some((o) => o[0] || o[1]);
   const hid = $("#l-hidden"); hid.innerHTML = "";
@@ -407,6 +428,63 @@ function syncLesson() {
     b.addEventListener("click", () => toggleHidden(r));
     hid.appendChild(b);
   }
+  syncQuest(m);
+}
+// ---------------------------------------------------------------------
+// お題：小さな課題をやってみると、そのコツがひとこと返ってくる
+// ---------------------------------------------------------------------
+const VERTICAL = ["vright", "vleft", "vcenter", "sideband"];
+const QUESTS = [
+  { id: "minus3", ask: "項目を3つ消して、それでも映画に見えるか試す", ok: () => state.hidden.size >= 3,
+    got: "消しても成り立つのは、残したものが強いから。情報は少ないほど、ひとつずつが重くなります。" },
+  { id: "notitle", ask: "タイトルを消してみる", ok: () => state.hidden.has("title"),
+    got: "題名がなくても、写真とコピーだけで雰囲気は伝わります。何を残すかで、ポスターの性格が決まります。" },
+  { id: "air", ask: "文字の面積を 5% 以下にする", ok: (m) => m.area <= 5,
+    got: "文字が減ると、写真と余白が語りはじめます。静かに見せたいときは、まず文字の面積を減らします。" },
+  { id: "loud", ask: "文字の面積が 20% を超える構図を探す（‹ › やジャンルを切り替えて）", ok: (m) => m.area >= 20,
+    got: "文字が面を占めると、にぎやかで力強い印象に。大きな文字は、読むものであり、絵でもあります。" },
+  { id: "jump", ask: "大小の差が 10倍 以上の構図を探す（‹ › やジャンルを切り替えて）", ok: (m) => m.jump >= 10,
+    got: "いちばん大きい文字と小さい文字の差がジャンプ率。差が大きいほど劇的で、目を引く画面になります。" },
+  { id: "calm", ask: "大小の差を 4倍 以下にする（いちばん小さい文字を消すと？）", ok: (m) => m.jump > 0 && m.jump <= 4,
+    got: "ジャンプ率が小さいと、落ち着いて上品に見えます。静かな映画のポスターは、文字の差も静かです。" },
+  { id: "third", ask: "タイトルを動かして、三分割の横線の上に置く", ok: () => {
+      const t = groupBoxes().title, o = state.offsets.title;
+      if (!t || !o || !(o[0] || o[1])) return false;
+      const cy = (t.y0 + t.y1) / 2;
+      return Math.min(Math.abs(cy - H / 3), Math.abs(cy - (H * 2) / 3)) < H * 0.025;
+    },
+    got: "三分割の線は、真ん中から少しずれた落ち着く場所。置き場所に迷ったら、まずこの線に合わせます。" },
+  { id: "vertical", ask: "縦書きの構図に切り替える（‹ › で探す）", ok: () => VERTICAL.includes(state.usedLayout),
+    got: "同じ言葉でも、縦に組むと読む速さがゆっくりになります。縦書きは日本語のポスターならではの武器。" },
+  { id: "edge", ask: "公開日を、余白の点線の外まで動かしてみる", ok: () => {
+      const d = groupBoxes().date;
+      return !!d && (d.x0 < M - 8 || d.x1 > W - M + 8 || d.y0 < M - 8 || d.y1 > H - M + 8);
+    },
+    got: "端に寄りすぎた文字は、窮屈で落ちそうに見えませんか。余白の線は「ここから内側に置く」という約束です。" },
+];
+const quest = { id: null, done: false, cleared: new Set() };
+try { quest.cleared = new Set(JSON.parse(localStorage.getItem("nandemo-quests") || "[]")); } catch (e) {}
+function nextQuest() {
+  const m = lessonMetrics();
+  let pool = QUESTS.filter((q) => q.id !== quest.id && !q.ok(m));
+  const fresh = pool.filter((q) => !quest.cleared.has(q.id));
+  if (fresh.length) pool = fresh;
+  if (!pool.length) pool = QUESTS.filter((q) => q.id !== quest.id);
+  quest.id = pool[Math.floor(Math.random() * pool.length)].id; quest.done = false;
+}
+function syncQuest(m) {
+  if (!quest.id) nextQuest();
+  const q = QUESTS.find((v) => v.id === quest.id);
+  if (!quest.done && q.ok(m)) {
+    quest.done = true; quest.cleared.add(q.id);
+    try { localStorage.setItem("nandemo-quests", JSON.stringify([...quest.cleared])); } catch (e) {}
+    toast("お題クリア", 1600);
+  }
+  $("#quest").classList.toggle("done", quest.done);
+  $("#q-ask").textContent = q.ask;
+  $("#q-got").textContent = q.got; $("#q-got").hidden = !quest.done;
+  $("#q-next").textContent = quest.done ? "次のお題" : "別のお題";
+  $("#q-count").textContent = `${quest.cleared.size} / ${QUESTS.length}`;
 }
 function tapToHide(x, y) { const r = hitRole(x, y); if (r) toggleHidden(r); }
 function hitRole(x, y) {
@@ -454,7 +532,7 @@ function toast(msg, ms = 1800) {
 }
 
 // =====================================================================
-// お気に入り（気になるポスターを端末に保存しておく）
+// 上映表（入れたポスターを端末に保存しておく）
 // =====================================================================
 const Basket = {
   db: null, mem: [],
@@ -488,15 +566,22 @@ async function addToBasket() {
   await Basket.add({ blob, design, title: state.content.title, genre: GENRES[state.genre].label, layout: LAYOUTS[state.usedLayout].label, created: Date.now() });
   const btn = $("#keep");
   btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop", "on");
-  toast("お気に入りに入れました");
+  const d = new Date();
+  toast(`${d.getMonth() + 1}月${d.getDate()}日の一本として、上映表に入れました`, 2400);
   updateBasketCount();
 }
+// 上映表：入れたポスターを「その日に公開された一本」として日付で並べる
+const DOW_JA = ["日", "月", "火", "水", "木", "金", "土"], DOW_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+const dayKey = (t) => { const d = new Date(t); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
 async function updateBasketCount() {
-  const n = (await Basket.all()).length;
+  const items = await Basket.all(), n = items.length;
   $("#basket-count").textContent = n;
   $("#open-basket").classList.toggle("has", n > 0);
+  // はじめの画面：今日の日付と、今日の一本があるかどうか
+  const now = new Date(), p2 = (v) => String(v).padStart(2, "0");
+  $("#today").textContent = `${now.getFullYear()}.${p2(now.getMonth() + 1)}.${p2(now.getDate())} ${DOW_EN[now.getDay()]}`;
 }
-// お気に入りの「構成」（ジャンル・構図・書体・色調・消した項目・動かした位置）を今の写真に当てはめる
+// 上映表の一本の「構成」（ジャンル・構図・書体・色調・消した項目・動かした位置）を今の写真に当てはめる
 function applyDesign(d) {
   commit();
   const changeGenre = d.genre !== state.genre;
@@ -510,18 +595,32 @@ let basketUrls = [];
 async function renderBasket() {
   basketUrls.forEach((u) => URL.revokeObjectURL(u)); basketUrls = [];
   const items = (await Basket.all()).sort((a, b) => b.created - a.created);
-  const grid = $("#basket-grid");
-  grid.innerHTML = "";
+  const box = $("#basket-grid");
+  box.innerHTML = ""; box.className = "";
   $("#basket-empty").hidden = items.length > 0;
+  $("#basket-sum").textContent = items.length ? `${new Set(items.map((i) => dayKey(i.created))).size}日・${items.length}本。` : "";
+  const todayKey = dayKey(Date.now());
+  let grid = null, monthKey = "";
   for (const it of items) {
+    const d = new Date(it.created), mk = `${d.getFullYear()}年${d.getMonth() + 1}月`;
+    if (mk !== monthKey) {
+      monthKey = mk;
+      const h = document.createElement("h3"); h.className = "month";
+      const cnt = items.filter((i) => { const e = new Date(i.created); return e.getFullYear() === d.getFullYear() && e.getMonth() === d.getMonth(); }).length;
+      h.innerHTML = "<span></span><span></span>"; h.firstChild.textContent = mk; h.lastChild.textContent = `${cnt}本`;
+      box.appendChild(h);
+      grid = document.createElement("div"); grid.className = "basket-grid"; box.appendChild(grid);
+    }
     const url = URL.createObjectURL(it.blob); basketUrls.push(url);
     const card = document.createElement("figure");
-    card.className = "kept";
-    card.innerHTML = `<img alt=""><figcaption><span class="t"></span><span class="m"></span></figcaption>
+    card.className = "kept" + (dayKey(it.created) === todayKey ? " today" : "");
+    card.innerHTML = `<p class="day"><b></b><span></span></p><img alt=""><figcaption><span class="t"></span><span class="m"></span></figcaption>
       <div class="kept-actions"><button type="button" class="use">この構成を使う</button><button type="button" class="save">保存</button><button type="button" class="del">削除</button></div>`;
     card.querySelector("img").src = url;
     card.querySelector("img").alt = it.title;
     card.querySelector(".t").textContent = it.title;
+    card.querySelector(".day b").textContent = d.getDate();
+    card.querySelector(".day span").textContent = `${DOW_JA[d.getDay()]}${dayKey(it.created) === todayKey ? "　本日公開" : ""}`;
     card.querySelector(".m").textContent = `${it.genre} ／ ${it.layout}`;
     const use = card.querySelector(".use");
     if (!it.design || !state.img) use.remove();
@@ -549,7 +648,10 @@ $("#lay-prev").addEventListener("click", () => stepLayout(-1));
 $("#lay-next").addEventListener("click", () => stepLayout(1));
 $("#keep").addEventListener("click", () => { if (!$("#keep").classList.contains("on")) addToBasket(); });
 $("#l-reset").addEventListener("click", () => { commit(); state.offsets = {}; render(); });
-$("#guide-toggle").addEventListener("click", () => { state.guide = !state.guide; syncLesson(); drawGuide(); });
+const toggleGuide = () => { state.guide = !state.guide; syncLesson(); drawGuide(); };
+$("#guide-toggle").addEventListener("click", toggleGuide);
+$("#why").addEventListener("click", toggleGuide);
+$("#q-next").addEventListener("click", () => { nextQuest(); syncQuest(lessonMetrics()); });
 document.querySelectorAll("[data-hide]").forEach((b) => b.addEventListener("click", () => toggleHidden(b.dataset.hide)));
 $("#save").addEventListener("click", () => canvas.toBlob((b) => saveBlob(b, `${state.content.title || "poster"}.png`), "image/png"));
 
@@ -563,7 +665,8 @@ $("#close-edit").addEventListener("click", () => sheet.close());
 sheet.addEventListener("close", () => document.body.classList.remove("editing"));
 
 const basket = $("#basket");
-$("#open-basket").addEventListener("click", async () => { await renderBasket(); basket.showModal(); });
+const openBasket = async () => { await renderBasket(); basket.showModal(); };
+$("#open-basket").addEventListener("click", openBasket);
 $("#close-basket").addEventListener("click", () => basket.close());
 basket.addEventListener("click", (e) => { if (e.target === basket) basket.close(); });
 
@@ -583,4 +686,4 @@ syncFields(); syncChips();
 render();
 
 // 確認用
-window.nandemo = { state, render, LAYOUTS, STYLES, GENRES, setGenre, loadFile, undo };
+window.nandemo = { state, render, LAYOUTS, STYLES, GENRES, QUESTS, quest, lessonMetrics, setGenre, loadFile, undo };
