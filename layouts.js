@@ -52,6 +52,7 @@ const LAYOUTS = {
       scrimRadial(W, 0, W * 0.95, 0.5); scrimBottom(0.8, 0.6);
       autoInk(100, H * 0.6, W - 280, W - 40);
       const x = W - M - 78;
+      halo(x - 190, 120, x + 80, H * 0.58, 0.3);
       const ts = drawVTitle(c, x, 120, { size: 150, maxH: H * 0.62 });
       drawVTagline(c, x - ts * 0.5 - 86, 128, { size: 40, maxH: H * 0.5, dir: -1 }); AUTO_DARK = false;
       footer(c, M, B, { align: "left", sub: true });
@@ -63,9 +64,52 @@ const LAYOUTS = {
       scrimRadial(0, 0, W * 0.95, 0.5); scrimBottom(0.8, 0.6);
       autoInk(100, H * 0.6, 40, 280);
       const x = M + 78;
+      halo(x - 80, 120, x + 190, H * 0.58, 0.3);
       const ts = drawVTitle(c, x, 120, { size: 150, maxH: H * 0.62 });
       drawVTagline(c, x + ts * 0.5 + 86, 128, { size: 40, maxH: H * 0.5, dir: 1 }); AUTO_DARK = false;
       footer(c, W - M, B, { align: "right", sub: true });
+    },
+  },
+  yohaku: {
+    label: "余白に小さく（静かな場所をさがす）",
+    draw(c) {
+      // 写真のいちばん静かな場所に、小さくまとめて置く
+      const bw = W * 0.52, bh = 400;
+      const spots = [["left", "bottom"], ["right", "bottom"], ["left", "top"], ["right", "top"], ["center", "bottom"], ["center", "top"]].map(([a, v]) => {
+        const x0 = a === "left" ? M : a === "right" ? W - M - bw : (W - bw) / 2, y0 = v === "top" ? M : B - bh + 20;
+        return { a, v, x0, y0, x: a === "left" ? M : a === "right" ? W - M : W / 2, score: busy(x0 - 30, y0 - 30, bw + 60, bh + 60) };
+      });
+      const p = spots.reduce((m, q) => (q.score < m.score * 0.92 ? q : m));
+      AUTO_DARK = !!S.autoInk && isBright(p.x0, p.y0, bw, bh);
+      halo(p.x0 - 40, p.y0 - 20, p.x0 + bw + 40, p.y0 + bh + 20, 0.26);
+      const saved = HALO; HALO = 0;
+      const o = { align: p.a, w: bw };
+      if (p.v === "bottom") {
+        const ft = footer(c, p.x, B, { ...o, size: 28 });
+        rule(p.x, ft - 40, 44, { align: p.a, weight: 1.5, alpha: 0.8 });
+        const tg = taglineBlock(c, p.x, ft - 78, { ...o, anchor: "bottom", size: 30, lead: 1.8 });
+        titleBlock(c, p.x, tg.top - (tg.lines ? 40 : 0), { ...o, anchor: "bottom", max: 96, lines: 2 });
+      } else {
+        const tb = titleBlock(c, p.x, M + 24, { ...o, max: 96, lines: 2 });
+        const tg = taglineBlock(c, p.x, tb.bottom + 40, { ...o, size: 30, lead: 1.8 });
+        const ry = tg.bottom + 38;
+        rule(p.x, ry, 44, { align: p.a, weight: 1.5, alpha: 0.8 });
+        const extra = (creditsText(c) && !HIDE.has("credits") ? 48 : 0) + (c.cast && !HIDE.has("cast") ? 54 : 0);
+        footer(c, p.x, ry + 66 + extra, { ...o, size: 28 });
+      }
+      HALO = saved; AUTO_DARK = false;
+    },
+  },
+  margin: {
+    label: "紙の余白に写真（縦書きを添える）",
+    draw(c) {
+      const snap = snapshot();
+      ctx.fillStyle = S.paper; ctx.fillRect(0, 0, W, H);
+      const pw = W * 0.68, ph = pw * 1.36, px = M, py = M + 36;
+      drawSnapInto(snap, px, py, pw, ph);
+      drawVTitle(c, W - M - 64, py - 6, { size: 96, maxH: ph, onPaper: true });
+      taglineBlock(c, px, py + ph + 56, { align: "left", size: 30, w: pw, lead: 1.8, onPaper: true });
+      footer(c, px, B, { align: "left", onPaper: true, size: 30, w: pw });
     },
   },
   corner: {
@@ -223,7 +267,7 @@ const LAYOUTS = {
   outline: {
     label: "白抜きの巨大文字",
     draw(c) {
-      scrimTop(0.3, 0.4); scrimBottom(0.62, 0.8);
+      scrimTop(0.52, 0.62); scrimBottom(0.62, 0.8);
       const lines = splitTitle(c.title);
       const t = S.title;
       const saved = S;
@@ -344,6 +388,8 @@ const LAYOUTS = {
 //   [考え方の名前, 説明]
 // =====================================================================
 const LESSONS = {
+  yohaku: ["静かな場所に、小さく", "写真の中でいちばん何もない場所をさがして、文字を小さくまとめて置きます。被写体を避けると、写真も文字もお互いを邪魔しません。韓国のインディー映画のポスターによくある考え方です。"],
+  margin: ["余白は、紙でつくれる", "写真を小さくして、紙の余白を広く残します。何も置かない面が大きいほど、置いたものが静かに目立ちます。"],
   bottom: ["視線は上から下へ", "まず写真で目を止め、下の文字で着地させる王道の流れ。上半分を空けるほど、写真が主役になります。"],
   top: ["名前を先に読ませる", "タイトルが先に来ると、写真はその「答え」として後から効いてきます。下の余白は、写真が呼吸する場所。"],
   center: ["中央はいちばん強い", "真ん中に置いた文字は迷わず目に入ります。そのぶん周りを空けないと、窮屈で安っぽく見えます。"],

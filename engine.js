@@ -137,6 +137,32 @@ function isBright(x, y, w, h) {
   return n > 0 && s / n > (S && S.autoInkThreshold || 165);
 }
 
+// 写真の「にぎやかさ」：となり合う点の明るさの差の平均。小さいほど静かな場所。
+function busy(x, y, w, h) {
+  if (!BASE) return 0;
+  const x1 = Math.min(W - 8, x + w), y1 = Math.min(H - 8, y + h), L = (i) => 0.299 * BASE[i] + 0.587 * BASE[i + 1] + 0.114 * BASE[i + 2];
+  let s = 0, n = 0;
+  for (let yy = Math.max(0, y | 0); yy < y1; yy += 8) for (let xx = Math.max(0, x | 0); xx < x1; xx += 8) {
+    const i = (yy * W + xx) * 4, a = L(i);
+    s += Math.abs(a - L(i + 32)) + Math.abs(a - L(i + W * 32)); n++;
+  }
+  return n ? s / n : 0;
+}
+// 文字のうしろを、気づかれない程度に沈める（明るい写真でも読めるように）
+function halo(x0, y0, x1, y1, alpha = 0.3) {
+  const rx = (x1 - x0) / 2 * 1.5, ry = (y1 - y0) / 2 * 1.9;
+  if (rx <= 0 || ry <= 0) return;
+  const col = AUTO_DARK ? "255,255,255" : (S && S.scrim) || "0,0,0";
+  ctx.save();
+  ctx.translate((x0 + x1) / 2, (y0 + y1) / 2); ctx.scale(rx, ry);
+  const g = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+  g.addColorStop(0, `rgba(${col},${alpha})`); g.addColorStop(0.45, `rgba(${col},${alpha * 0.72})`);
+  g.addColorStop(0.75, `rgba(${col},${alpha * 0.25})`); g.addColorStop(1, `rgba(${col},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+  ctx.restore();
+}
+const spanX = (x, w, align) => align === "center" ? [x - w / 2, x + w / 2] : align === "right" ? [x - w, x] : [x, x + w];
+
 // =====================================================================
 // 文字組みの部品
 // =====================================================================
@@ -480,6 +506,7 @@ function extras(c, x, y, w, onPaper = false) {
 // 組みの部品：タイトル・コピー・公開日を、幅に合わせて組む
 // =====================================================================
 // タイトル：幅 w に合う大きさにし、長いときは2〜3行に割る。{top, bottom, size, width} を返す
+let HALO = 0.3;   // 写真の上の文字のうしろに敷く、淡い影の濃さ（0 で無し）
 const LINE_DECOS = ["slash", "redline", "box", "seal", "underline"];
 function titleBlock(c, x, y, { w = W * 0.76, max = 160, align = "center", anchor = "top", onPaper = false, lines = 3, lead = 1.2, sub = true } = {}) {
   const t = S.title, sc = t.scale || 1, n0 = [...(c.title || "")].length;
@@ -500,6 +527,11 @@ function titleBlock(c, x, y, { w = W * 0.76, max = 160, align = "center", anchor
   const h = s + (ls.length - 1) * s * lead;
   const ss = Math.min(40, Math.max(24, s * 0.26)), subH = hasSub ? ss * 1.9 : 0;
   const top = anchor === "top" ? y : anchor === "bottom" ? y - h - subH : y - (h + subH) / 2;
+  if (!onPaper && HALO) {
+    setFont(t.weight, s, t.family);
+    const tw = Math.max(...ls.map((l) => spacedWidth(l, s * (t.spacing || 0)))), [hx0, hx1] = spanX(x, tw, align);
+    halo(hx0, top, hx1, top + h, HALO);
+  }
   const saved = S; let width = 0;
   ls.forEach((line, i) => {
     const solo = ls.length === 1, last = i === ls.length - 1;
@@ -542,6 +574,7 @@ function taglineBlock(c, x, y, { w = W * 0.82, size = 44, align = "center", anch
   }
   const h = size + (ls.length - 1) * size * lead;
   const top = anchor === "top" ? y : anchor === "bottom" ? y - h : y - h / 2;
+  if (!onPaper && HALO) { const [hx0, hx1] = spanX(x, Math.max(...ls.map(wd)), align); halo(hx0, top, hx1, top + h, HALO * 0.8); }
   ls.forEach((line, i) => drawTagline({ ...c, tagline: line }, x, top + size * 0.86 + i * size * lead, { size, align, maxW: w, onPaper }));
   return { top, bottom: top + h, lines: ls.length };
 }
