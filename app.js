@@ -613,15 +613,6 @@ async function updateBasketCount() {
   // はじめの画面：今日の日付と、今日の一本があるかどうか
   const now = new Date(), p2 = (v) => String(v).padStart(2, "0");
   $("#today").textContent = `${now.getFullYear()}.${p2(now.getMonth() + 1)}.${p2(now.getDate())} ${DOW_EN[now.getDay()]}`;
-  const st = $("#today-status");
-  st.hidden = n === 0;
-  if (n) {
-    const days = new Set(items.map((i) => dayKey(i.created))).size;
-    const today = items.filter((i) => dayKey(i.created) === dayKey(now)).sort((a, b) => b.created - a.created)[0];
-    st.textContent = today ? `本日の一本　『${today.title}』` : "今日の一本は、まだありません";
-    const sm = document.createElement("small"); sm.textContent = `これまで ${days}日・${n}本　上映表を見る`;
-    st.appendChild(sm);
-  }
 }
 // 上映表の一本の「構成」（ジャンル・構図・書体・色調・消した項目・動かした位置）を今の写真に当てはめる
 function applyDesign(d) {
@@ -710,7 +701,6 @@ sheet.addEventListener("close", () => document.body.classList.remove("editing"))
 const basket = $("#basket");
 const openBasket = async () => { await renderBasket(); basket.showModal(); };
 $("#open-basket").addEventListener("click", openBasket);
-$("#today-status").addEventListener("click", openBasket);
 $("#close-basket").addEventListener("click", () => basket.close());
 basket.addEventListener("click", (e) => { if (e.target === basket) basket.close(); });
 
