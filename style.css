@@ -48,9 +48,7 @@ body[data-mode="studio"] .start-only { display: none; }
   background: radial-gradient(ellipse 60% 45% at 50% 42%, rgba(241, 237, 230, .06), transparent 70%), var(--bg);
 }
 .eyebrow { font-family: var(--latin); letter-spacing: .5em; font-size: .78rem; color: var(--muted); font-size: .68rem; margin: 0 0 30px; padding-left: .5em; }
-h1 { font-family: "Kiwi Maru", var(--serif); font-weight: 300; font-size: clamp(1.15rem, 2.2vw, 1.5rem); line-height: 1.6; letter-spacing: .42em; padding-left: .42em; white-space: nowrap; margin: 0 0 88px; }
-.sample-btn { background: none; border: 0; border-bottom: 1px solid var(--line); padding: 2px 0; margin-top: 28px; font-family: "Kiwi Maru", var(--serif); font-size: .7rem; color: var(--muted); letter-spacing: .24em; }
-.sample-btn:hover { color: var(--fg); border-color: var(--fg); }
+h1 { font-family: "Kiwi Maru", var(--serif); font-weight: 300; font-size: clamp(1.15rem, 2.2vw, 1.5rem); line-height: 1.6; letter-spacing: .42em; padding-left: .42em; white-space: nowrap; margin: 0 0 72px; }
 .pick span {
   display: inline-block; padding: 14px 44px; border: 1px solid rgba(241, 237, 230, .55); border-radius: 999px;
   font-family: "Kiwi Maru", var(--serif); font-size: .84rem; letter-spacing: .3em; padding-right: calc(44px - .3em); transition: background .25s, color .25s; cursor: pointer;
