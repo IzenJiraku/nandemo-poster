@@ -26,11 +26,10 @@ body[data-mode="studio"] .start-only { display: none; }
 /* ---------- ヘッダー ---------- */
 .bar {
   position: fixed; inset: 0 0 auto 0; z-index: 5;
-  display: flex; justify-content: space-between; align-items: center;
+  display: flex; justify-content: flex-end; align-items: center;
   padding: max(14px, env(safe-area-inset-top)) 20px 14px;
   background: linear-gradient(var(--bg) 60%, transparent);
 }
-.logo { font-family: var(--serif); font-weight: 500; font-size: .92rem; letter-spacing: .18em; }
 .bar-right { display: flex; align-items: center; gap: 18px; }
 .link span { font-size: .8rem; color: var(--muted); border-bottom: 1px solid var(--line); padding-bottom: 2px; cursor: pointer; }
 .link:hover span { color: var(--fg); }
@@ -48,12 +47,13 @@ body[data-mode="studio"] .start-only { display: none; }
   background: radial-gradient(ellipse 60% 45% at 50% 42%, rgba(241, 237, 230, .06), transparent 70%), var(--bg);
 }
 .eyebrow { font-family: var(--latin); letter-spacing: .5em; font-size: .78rem; color: var(--muted); font-size: .68rem; margin: 0 0 30px; padding-left: .5em; }
-h1 { font-family: "Kiwi Maru", var(--serif); font-weight: 300; font-size: clamp(1.15rem, 2.2vw, 1.5rem); line-height: 1.6; letter-spacing: .42em; padding-left: .42em; white-space: nowrap; margin: 0 0 72px; }
-.pick span {
-  display: inline-block; padding: 14px 44px; border: 1px solid rgba(241, 237, 230, .55); border-radius: 999px;
-  font-family: "Kiwi Maru", var(--serif); font-size: .84rem; letter-spacing: .3em; padding-right: calc(44px - .3em); transition: background .25s, color .25s; cursor: pointer;
-}
-.pick:hover span, .pick:focus-within span { background: var(--fg); color: var(--bg); }
+h1 { font-family: var(--latin); font-weight: 500; font-size: clamp(1.05rem, 2vw, 1.4rem); line-height: 1.6; letter-spacing: .46em; padding-left: .46em; white-space: nowrap; margin: 0 0 84px; }
+.pick span { display: inline-flex; flex-direction: column; align-items: center; gap: 18px; font-family: var(--latin); font-size: .68rem; letter-spacing: .46em; padding-left: .46em; color: var(--muted); cursor: pointer; transition: color .3s; }
+.pick i { position: relative; width: 52px; height: 52px; border-radius: 50%; border: 1px solid rgba(241, 237, 230, .45); margin-left: -.46em; transition: border-color .3s, transform .3s; }
+.pick i::before, .pick i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 13px; height: 1px; background: var(--fg); transform: translate(-50%, -50%); }
+.pick i::after { transform: translate(-50%, -50%) rotate(90deg); }
+.pick:hover span, .pick:focus-within span { color: var(--fg); }
+.pick:hover i, .pick:focus-within i { border-color: var(--fg); transform: scale(1.06); }
 .fine { font-size: .75rem; color: var(--muted); margin: 22px 0 0; line-height: 1.7; }
 .fine.tight { margin: -4px 0 10px; }
 

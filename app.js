@@ -1,4 +1,4 @@
-// なんでもポスター：画面の操作（engine.js / layouts.js / styles.js / data.js を使う）
+// ONE DAY, ONE FILM：画面の操作（engine.js / layouts.js / styles.js / data.js を使う）
 
 const state = {
   img: null, started: false,
@@ -41,7 +41,7 @@ async function render() {
   const st = effectiveStyle();
   const c = state.content;
   const str = [c.title, c.en, c.tagline, c.cast, c.director, c.date, c.note || "", JSON.stringify(c.reviews || ""), JSON.stringify(c.festivals || ""), JSON.stringify(c.staff || "")].join("")
-    + "監督脚本撮影音楽編集美術製作提供配給なんでもポスター委員会銀杏ピクチャーズ出演대개봉“”―ADMITONESEATNo.0123456789";
+    + "監督脚本撮影音楽編集美術製作提供配給一日一本製作委員会銀杏ピクチャーズ出演대개봉“”―ADMITONESEATNo.0123456789";
   await loadFonts(fontSpecsFor(st), str);
   clearTimeout(busyTimer);
   if (id !== renderId) return;
