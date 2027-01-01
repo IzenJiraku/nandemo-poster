@@ -407,7 +407,6 @@ const LAYOUTS = {
       as("credits", () => {
         text("DIRECTED BY", W / 2 + 30, top - 105, { weight: 700, size: 16, align: "left", color: S.ink, spacing: 0.3 });
         text(c.director, W / 2 + 30, top - 62, { weight: 500, size: 24, align: "left", color: S.ink });
-        text("一日一本製作委員会", W / 2 + 30, top - 26, { weight: 400, size: 16, align: "left", color: S.ink });
       });
     },
   },
