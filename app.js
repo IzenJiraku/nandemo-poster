@@ -58,7 +58,7 @@ function draw(st) {
   ctx.save(); ctx.clearRect(0, 0, W, H);
   drawPhoto();
   S.photo();
-  BASE = S.autoInk ? ctx.getImageData(0, 0, W, H).data : null;
+  BASE = ctx.getImageData(0, 0, W, H).data;   // 明るさ・静かさの判定に使う
   // 消している項目は空にして渡す（構図側で直接使っている所もあるため）
   const c = { ...state.content, note: GENRES[state.genre].rating ? state.content.note : null };
   const hd = state.hidden;

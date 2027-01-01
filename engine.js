@@ -349,7 +349,7 @@ function drawTitle(c, x, y, { size = 120, align = "center", maxW = W * 0.88, onP
     const pad = r.size * 0.35;
     ctx.strokeRect(left - pad, y - r.size * 0.98 - pad * 0.4, r.width + pad * 2, r.size * 1.2 + pad * 0.8); ctx.restore();
   }
-  if (t.deco === "seal") seal([...c.title][0], left + r.width + r.size * 0.25, y - r.size * 0.95, r.size * 0.55);
+  if (t.deco === "seal") seal([...c.title][0], Math.min(left + r.width + r.size * 0.25, W - 44 - r.size * 0.55), y - r.size * 0.95, r.size * 0.55);
   if (t.deco === "underline") { ctx.fillStyle = onPaper ? col : S.accent; ctx.fillRect(left, y + r.size * 0.22, r.width, Math.max(3, r.size * 0.04)); }
   return r;
 }
@@ -435,8 +435,14 @@ function billingBlock(c, x, y, w, { color = "#fff", align = "center", lines = 3,
 function drawDate(c, x, y, { size = 50, align = "center", onPaper = false } = {}) {
   const d = S.date;
   const str = c.date + (S.dateSuffix || "");
+  size *= d.scale || 1;
+  if (!onPaper && HALO && !d.stroke) {
+    setFont(d.weight, size, d.family);
+    const [hx0, hx1] = spanX(x, spacedWidth(str, size * (d.spacing || 0)), align);
+    halo(hx0, y - size * 1.1, hx1, y + size * 0.4, HALO * 0.9);
+  }
   const r = text(str, x, y, { weight: d.weight, size, family: d.family, spacing: d.spacing || 0, align, maxW: W * 0.86,
-    color: onPaper ? (d.paperColor || S.accent) : colorOf(d.color), stroke: onPaper ? 0 : d.stroke || 0, strokeColor: d.strokeColor, shadow: shadowOf(d.shadow, onPaper) });
+    color: onPaper ? (d.paperColor || S.accent) : colorOf(d.color), stroke: onPaper ? 0 : (d.stroke || 0) * Math.min(1, size / 80), strokeColor: d.strokeColor, shadow: shadowOf(d.shadow, onPaper) });
   if (c.note) text(c.note, x, y + size * 0.62, { size: size * 0.45, align, color: S.accent });
   return r;
 }

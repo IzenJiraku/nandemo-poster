@@ -37,7 +37,7 @@ const STYLES = {
   },
   knoir: {
     layouts: ["yohaku", "casttop", "center", "stack", "letterbox", "vright", "split", "diagonal", "outline", "sideband", "filmstrip", "billing"],
-    photo() { grade({ sat: 0.18, contrast: 1.55, bright: 0.78, mul: [0.92, 0.98, 1.04] }); vignette(0.95); grain(0.16); },
+    photo() { grade({ sat: 0.18, contrast: 1.38, bright: 0.92, mul: [0.92, 0.98, 1.04] }); vignette(0.7); grain(0.16); },
     scrim: "0,0,0", paper: "#0c0c0d", ink: "#f0f0f0", accent: "#c8101c", bandInk: "#ffffff",
     dateSuffix: "  대개봉",
     title: { family: "'Yuji Boku'", weight: 400, color: "#ffffff", scale: 1.2, shadow: SH(0.9, 24), deco: "slash", paperColor: "#ffffff" },
@@ -48,13 +48,13 @@ const STYLES = {
   },
   horror: {
     layouts: ["bottom", "center", "top", "vright", "letterbox", "arch", "stack", "outline", "filmstrip", "circle", "vcenter", "quote"],
-    photo() { grade({ sat: 0.3, contrast: 1.35, bright: 0.72, mul: [0.8, 0.92, 0.95] }); vignette(0.9); grain(0.2); },
+    photo() { grade({ sat: 0.3, contrast: 1.3, bright: 0.82, mul: [0.8, 0.92, 0.95] }); vignette(0.75); grain(0.2); },
     scrim: "4,6,8", paper: "#08090a", ink: "#d8d8d4", accent: "#c40c0c",
     title: { family: "'Noto Serif JP'", weight: 900, color: "#c40c0c", spacing: 0.12, scale: 1.15, shadow: { color: "rgba(255,0,0,.35)", blur: 30 }, deco: "ghost", paperColor: "#c40c0c" },
     sub: { family: "'Cormorant Garamond'", weight: 700, color: "#c8c8c3", spacing: 0.35 },
     tagline: { family: "'Noto Serif JP'", weight: 500, color: "#e1e1dc" },
     body: { family: "'Noto Sans JP'", color: "#bdbdb8", dim: "#8f8f8a" },
-    date: { family: "'Cormorant Garamond'", weight: 700, color: "#dcdcd7", spacing: 0.06, paperColor: "#dcdcd7" },
+    date: { family: "'Cormorant Garamond'", weight: 700, color: "#dcdcd7", spacing: 0.1, scale: 1.25, paperColor: "#dcdcd7" },
   },
   suspense: {
     layouts: ["yohaku", "bottom", "center", "split", "stack", "corner", "letterbox", "diagonal", "casttop", "outline", "filmstrip", "swiss", "quote", "billing"],
@@ -134,7 +134,7 @@ const STYLES = {
     sub: { family: "'Cormorant Garamond'", weight: 500, color: "rgba(255,255,255,.9)", spacing: 0.15 },
     tagline: { family: "'Zen Old Mincho'", weight: 700, color: "#ffffff", shadow: SH(0.3, 8) },
     body: { family: "'Noto Sans JP'", color: "#ffffff", dim: "rgba(255,255,255,.75)" },
-    date: { family: "'Cormorant Garamond'", weight: 600, color: "#ffffff", spacing: 0.2, paperColor: "#1d1c1a" },
+    date: { family: "'Cormorant Garamond'", weight: 600, color: "#ffffff", spacing: 0.2, scale: 1.2, paperColor: "#1d1c1a" },
     extras(c, x, y, w, color) { festivalLaurels(c, x, y, color, w > W * 0.6 ? 3 : 1, 0.85); },
   },
   nouvelle: {

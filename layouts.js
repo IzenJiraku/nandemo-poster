@@ -4,6 +4,8 @@
 //   どの構図も「タイトル・コピー・公開日」の三つだけで決まるように組んである。
 //   サブ・出演・監督は、書いてあるときだけ小さく添える。
 // =====================================================================
+// 色の明るさ（#rrggbb）。暗い色は写真の上の白抜きに向かない
+const lumOf = (hex) => { const m = /^#([0-9a-f]{6})$/i.exec(hex || ""); if (!m) return 255; const v = parseInt(m[1], 16); return 0.299 * (v >> 16) + 0.587 * ((v >> 8) & 255) + 0.114 * (v & 255); };
 const M = 84;          // 余白
 const B = H - 96;      // 公開日のベースライン（下の余白の上）
 
@@ -81,7 +83,7 @@ const LAYOUTS = {
       });
       const p = spots.reduce((m, q) => (q.score < m.score * 0.92 ? q : m));
       AUTO_DARK = !!S.autoInk && isBright(p.x0, p.y0, bw, bh);
-      halo(p.x0 - 40, p.y0 - 20, p.x0 + bw + 40, p.y0 + bh + 20, 0.26);
+      halo(p.x0 - 40, p.y0 - 20, p.x0 + bw + 40, p.y0 + bh + 20, Math.min(0.6, 0.24 + Math.max(0, p.score - 14) / 70 + (!AUTO_DARK && isBright(p.x0, p.y0, bw, bh) ? 0.2 : 0)));
       const saved = HALO; HALO = 0;
       const o = { align: p.a, w: bw };
       if (p.v === "bottom") {
@@ -271,7 +273,7 @@ const LAYOUTS = {
       const lines = splitTitle(c.title);
       const t = S.title;
       const saved = S;
-      S = { ...S, title: { ...t, deco: "outline", scale: 1, rotate: 0, color: t.color === "#111" ? "#fff" : t.color } };
+      S = { ...S, title: { ...t, deco: "outline", scale: 1, rotate: 0, color: lumOf(t.color) < 150 ? "#ffffff" : t.color, shadow: null } };
       let y = 110;
       for (const line of lines) {
         const s = fit(line, t.weight, 380, t.family, W - M * 2 + 40, 0);

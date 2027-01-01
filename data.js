@@ -170,8 +170,7 @@ const GENRES = {
     gen: [G.darkPlace, G.ordThing],
     taglines: ["その店は、百年前から一度も閉まったことがない。", "振り向いたら、終わり。", "あの窓に、誰かいる。", "この写真を撮ったのは、誰？",
       "夜になると、道がひとつ増える。", "決して、名前を呼んではいけない。", "あなたの後ろにも、きっと。", "見つけたら、見つかる。"],
-    date: (d = futureDate()) => { return `${d.getMonth() + 1}.${d.getDate()} ${WEEK_EN[d.getDay()]}`; },
-    rating: () => pick(["R15+　深夜上映のみ", "PG12　ひとりで観ないでください", "R15+", "R18+　閲覧注意"]),
+    date: (d = futureDate()) => { return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${WEEK_EN[d.getDay()]}`; },
   },
   suspense: {
     label: "サスペンス", tone: "bold",
