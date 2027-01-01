@@ -371,9 +371,8 @@ function drawCast(c, x, y, { size = 36, align = "center", maxW = W * 0.88, onPap
     color: colorOf(s.color, onPaper), stroke: onPaper ? 0 : s.stroke || 0, strokeColor: s.strokeColor, shadow: shadowOf(s.shadow, onPaper) });
 }
 function creditsText(c) {
-  const s = c.staff || {};
-  return [`監督・脚本　${c.director}`, s.photo && `撮影　${s.photo}`, s.music && `音楽　${s.music}`, s.edit && `編集　${s.edit}`, "製作　一日一本製作委員会"]
-    .filter(Boolean).join("　　");
+  // 架空のスタッフ名は出さない。自分で書いた監督名だけ
+  return c.director ? `監督　${c.director}` : "";
 }
 function drawCredits(c, x, y, { size = 22, align = "center", maxW = W * 0.86, onPaper = false } = {}) {
   const s = S.body;
@@ -383,10 +382,7 @@ function drawCredits(c, x, y, { size = 22, align = "center", maxW = W * 0.86, on
 }
 // 洋画のポスター下部によくある、縦長に詰めたクレジットの塊（ビリングブロック）
 function billingBlock(c, x, y, w, { color = "#fff", align = "center", lines = 3, size = 26 } = {}) {
-  const s = c.staff || {};
-  const parts = [`一日一本製作委員会 提供`, `${castList(c).join("　")}`, `監督・脚本 ${c.director}`,
-    s.photo && `撮影 ${s.photo}`, s.music && `音楽 ${s.music}`, s.edit && `編集 ${s.edit}`, s.art && `美術 ${s.art}`,
-    `製作 一日一本製作委員会`, `配給 銀杏ピクチャーズ`];
+  const parts = [castList(c).join("　"), c.director && `監督 ${c.director}`];
   const all = parts.filter(Boolean).join("　");
   // 横 0.62 倍に縮めて「長体」をかけ、指定の行数に収める
   const sx = 0.62;

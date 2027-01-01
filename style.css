@@ -158,8 +158,8 @@ body.guiding .why, body.editing .why { display: none; }
 @media (max-width: 799px) {
   body.editing .studio { padding-top: 52px; }
   body.editing canvas { height: 40dvh; }
-  body.editing .meta, body.editing .lesson, body.editing .genres, body.editing .actions { display: none; }
-  body.guiding .genres { display: none; }
+  body.editing .meta, body.editing .lesson, body.editing .studio .genres, body.editing .actions { display: none; }
+  body.guiding .studio .genres { display: none; }
   body.editing .stage { flex: none; padding-top: 4px; }
 }
 @media (min-width: 800px) {
@@ -168,6 +168,7 @@ body.guiding .why, body.editing .why { display: none; }
 }
 
 /* ---------- 文字のシート ---------- */
+.sheet-genres { max-width: none; margin: 0 -22px; padding: 2px 22px 6px; }
 .sheet {
   position: fixed; z-index: 8; border: 0; padding: 0; color: var(--fg); background: var(--panel);
   inset: auto 0 0 0; width: 100%; max-width: 100%; height: 52dvh; margin: 0;

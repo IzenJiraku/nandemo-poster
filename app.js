@@ -62,11 +62,14 @@ function draw(st) {
   // 消している項目は空にして渡す（構図側で直接使っている所もあるため）
   const c = { ...state.content, note: GENRES[state.genre].rating ? state.content.note : null };
   const hd = state.hidden;
-  if (enIsStale()) c.en = "";
   for (const f of ["title", "en", "tagline", "cast", "date"]) if (hd.has(f)) c[f] = "";
+  // 自分で書いていない人名・英題と、架空の賞・評・スタッフは出さない
+  for (const f of BLANK) if (!state.edited.has(f)) c[f] = "";
+  c.reviews = []; c.festivals = []; c.staff = {};
+  const hide = new Set(hd); hide.add("extras");
+  if (!c.director) hide.add("credits");
   if (hd.has("date")) c.note = null;
-  if (hd.has("extras")) { c.reviews = []; c.festivals = []; }
-  HIDE = hd; OFFS = state.offsets; GUIDE = [];
+  HIDE = hide; OFFS = state.offsets; GUIDE = [];
   LAYOUTS[layout].draw(c);
   state.boxes = GUIDE; GUIDE = null;
   if (S.after) S.after();
@@ -116,12 +119,11 @@ function freshContent(g) {
   }
   return c;
 }
-// タイトルとコピーは自分で書くのが基本。書くまでは欄を空にして、ポスターには仮の案を出しておく
-const OWN = ["title", "tagline"];
-const enIsStale = () => state.edited.has("title") && !state.edited.has("en"); // 自分の題に、仮の英題は合わない
+// 文字は自分で書くのが基本。タイトルとコピーは、書くまで仮の案をポスターに出しておく。
+// サブ・キャスト・監督は、書いたときだけ出る（架空の名前は出さない）
+const OWN = ["title", "tagline"], BLANK = ["en", "cast", "director"];
 function fieldValue(f) {
-  if (OWN.includes(f) && !state.edited.has(f)) return "";
-  if (f === "en" && enIsStale()) return "";
+  if ((OWN.includes(f) || BLANK.includes(f)) && !state.edited.has(f)) return "";
   return state.content[f];
 }
 function syncFields() { for (const f of FIELDS) $(`#f-${f}`).value = fieldValue(f); markEdited(); }
@@ -172,14 +174,8 @@ function shuffleLayout() {
 function rollField(f) {
   commit();
   const r = randomContent(state.genre, futureDate());
-  if (f === "title" || f === "en") { state.content.title = r.title; state.content.en = r.en; state.edited.delete("title"); state.edited.delete("en"); }
+  if (f === "title") { state.content.title = r.title; state.edited.delete("title"); }
   else { state.content[f] = r[f]; state.edited.delete(f); }
-  syncFields(); render();
-}
-function rollAllText() {
-  commit();
-  state.edited.clear();
-  state.content = freshContent(state.genre);
   syncFields(); render();
 }
 
@@ -195,15 +191,15 @@ function onInput(e) {
     state.edited.delete(f); state.content[f] = r[f];
     if (f === "title" && !state.edited.has("en")) state.content.en = r.en;
   }
-  if (f === "title" && document.activeElement !== $("#f-en")) $("#f-en").value = fieldValue("en");
+  if (BLANK.includes(f) && !e.target.value.trim()) state.edited.delete(f);
   markEdited();
   clearTimeout(typingTimer);
   typingTimer = setTimeout(() => { typingCommitted = false; render(); }, 220);
 }
 
 function buildChips() {
-  const box = $("#genres");
-  for (const k of Object.keys(GENRES)) {
+  // ポスターの下と、文字のシートの一番上の二か所に並べる
+  for (const box of document.querySelectorAll(".genres")) for (const k of Object.keys(GENRES)) {
     const b = document.createElement("button");
     b.type = "button"; b.className = "chip"; b.dataset.genre = k;
     b.textContent = GENRES[k].label;
@@ -251,8 +247,8 @@ function useImage(img, own = true) {
       state.genre = pickGenre(); state.content = freshContent(state.genre);
       syncFields(); syncChips();
     }
-    // 自分の写真を入れたら、まず題名を書くところから
-    render().then(() => { if (own && first) openSheet("title"); });
+    // 写真を入れたら、まずジャンルを選び、それから題名を書く
+    render().then(() => { if (own && first) openSheet(null); });
   }
 }
 
@@ -435,18 +431,16 @@ function syncLesson() {
 // ---------------------------------------------------------------------
 const VERTICAL = ["vright", "vleft", "vcenter", "sideband"];
 const QUESTS = [
-  { id: "minus3", ask: "項目を3つ消して、それでも映画に見えるか試す", ok: () => state.hidden.size >= 3,
+  { id: "minus3", ask: "項目を2つ消して、それでも映画に見えるか試す", ok: () => state.hidden.size >= 2,
     got: "消しても成り立つのは、残したものが強いから。情報は少ないほど、ひとつずつが重くなります。" },
   { id: "notitle", ask: "タイトルを消してみる", ok: () => state.hidden.has("title"),
     got: "題名がなくても、写真とコピーだけで雰囲気は伝わります。何を残すかで、ポスターの性格が決まります。" },
-  { id: "air", ask: "文字の面積を 5% 以下にする", ok: (m) => m.area <= 5,
+  { id: "air", ask: "文字の面積を 3% 以下にする", ok: (m) => m.area <= 3,
     got: "文字が減ると、写真と余白が語りはじめます。静かに見せたいときは、まず文字の面積を減らします。" },
   { id: "loud", ask: "文字の面積が 20% を超える構図を探す（‹ › やジャンルを切り替えて）", ok: (m) => m.area >= 20,
     got: "文字が面を占めると、にぎやかで力強い印象に。大きな文字は、読むものであり、絵でもあります。" },
-  { id: "jump", ask: "大小の差が 10倍 以上の構図を探す（‹ › やジャンルを切り替えて）", ok: (m) => m.jump >= 10,
+  { id: "jump", ask: "大小の差が 6倍 以上の構図を探す（‹ › やジャンルを切り替えて）", ok: (m) => m.jump >= 6,
     got: "いちばん大きい文字と小さい文字の差がジャンプ率。差が大きいほど劇的で、目を引く画面になります。" },
-  { id: "calm", ask: "大小の差を 4倍 以下にする（いちばん小さい文字を消すと？）", ok: (m) => m.jump > 0 && m.jump <= 4,
-    got: "ジャンプ率が小さいと、落ち着いて上品に見えます。静かな映画のポスターは、文字の差も静かです。" },
   { id: "third", ask: "タイトルを動かして、三分割の横線の上に置く", ok: () => {
       const t = groupBoxes().title, o = state.offsets.title;
       if (!t || !o || !(o[0] || o[1])) return false;
@@ -643,7 +637,6 @@ for (const f of FIELDS) $(`#f-${f}`).addEventListener("input", onInput);
 document.querySelectorAll("[data-roll]").forEach((b) => b.addEventListener("click", () => rollField(b.dataset.roll)));
 $("#shuffle").addEventListener("click", shuffleAll);
 $("#undo").addEventListener("click", undo);
-$("#text-random").addEventListener("click", rollAllText);
 $("#lay-prev").addEventListener("click", () => stepLayout(-1));
 $("#lay-next").addEventListener("click", () => stepLayout(1));
 $("#keep").addEventListener("click", () => { if (!$("#keep").classList.contains("on")) addToBasket(); });
@@ -658,7 +651,7 @@ $("#save").addEventListener("click", () => canvas.toBlob((b) => saveBlob(b, `${s
 // 文字のシート：開いていてもポスターが見えるように、モーダルにしない
 const sheet = $("#sheet");
 function openSheet(field) {
-  if (!sheet.open) { sheet.show(); document.body.classList.add("editing"); }
+  if (!sheet.open) { sheet.show(); document.body.classList.add("editing"); if (!field) document.activeElement.blur(); syncChips(); }
   if (field) { const el = $(`#f-${field}`); if (el) { el.focus({ preventScroll: true }); el.closest(".field").scrollIntoView({ block: "center", behavior: "smooth" }); el.select(); } }
 }
 $("#close-edit").addEventListener("click", () => sheet.close());
@@ -674,6 +667,7 @@ document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.target.matches("input")) { e.preventDefault(); undo(); }
 });
 
+for (const k of Object.keys(STYLES)) STYLES[k].layouts = STYLES[k].layouts.filter((l) => !["casttop", "billing", "quote"].includes(l));
 buildChips();
 buildSelect($("#layout"), [["auto", "ジャンルに合わせる（自動）"], ...Object.entries(LAYOUTS).map(([k, l]) => [k, l.label])], (v) => { state.layout = v; state.usedLayout = null; });
 buildSelect($("#title-font"), Object.entries(TITLE_FONTS).map(([k, v]) => [k, v.label]), (v) => { state.titleFont = v; });
