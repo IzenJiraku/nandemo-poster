@@ -47,11 +47,6 @@ async function render() {
   if (id !== renderId) return;
   draw(st);
   $(".stage").classList.remove("busy");
-  if (state.img && !render.hinted) {
-    render.hinted = true;
-    let seen = false; try { seen = !!localStorage.getItem("nandemo-hinted"); localStorage.setItem("nandemo-hinted", "1"); } catch (e) {}
-    if (!seen) setTimeout(() => toast("ポスターの文字を押すと、書き換えられます", 3200), 900);
-  }
   syncControls();
 }
 function draw(st) {
@@ -67,6 +62,7 @@ function draw(st) {
   // 消している項目は空にして渡す（構図側で直接使っている所もあるため）
   const c = { ...state.content, note: GENRES[state.genre].rating ? state.content.note : null };
   const hd = state.hidden;
+  if (enIsStale()) c.en = "";
   for (const f of ["title", "en", "tagline", "cast", "date"]) if (hd.has(f)) c[f] = "";
   if (hd.has("date")) c.note = null;
   if (hd.has("extras")) { c.reviews = []; c.festivals = []; }
@@ -120,7 +116,15 @@ function freshContent(g) {
   }
   return c;
 }
-function syncFields() { for (const f of FIELDS) $(`#f-${f}`).value = state.content[f]; markEdited(); }
+// タイトルとコピーは自分で書くのが基本。書くまでは欄を空にして、ポスターには仮の案を出しておく
+const OWN = ["title", "tagline"];
+const enIsStale = () => state.edited.has("title") && !state.edited.has("en"); // 自分の題に、仮の英題は合わない
+function fieldValue(f) {
+  if (OWN.includes(f) && !state.edited.has(f)) return "";
+  if (f === "en" && enIsStale()) return "";
+  return state.content[f];
+}
+function syncFields() { for (const f of FIELDS) $(`#f-${f}`).value = fieldValue(f); markEdited(); }
 function markEdited() {
   for (const f of FIELDS) $(`#f-${f}`).closest(".field").classList.toggle("mine", state.edited.has(f));
   $("#mine-note").hidden = state.edited.size === 0;
@@ -185,6 +189,13 @@ function onInput(e) {
   const f = e.target.id.slice(2);
   state.content[f] = e.target.value;
   state.edited.add(f);
+  if (OWN.includes(f) && !e.target.value.trim()) {
+    // 消したら仮の案に戻す
+    const r = randomContent(state.genre, futureDate());
+    state.edited.delete(f); state.content[f] = r[f];
+    if (f === "title" && !state.edited.has("en")) state.content.en = r.en;
+  }
+  if (f === "title" && document.activeElement !== $("#f-en")) $("#f-en").value = fieldValue("en");
   markEdited();
   clearTimeout(typingTimer);
   typingTimer = setTimeout(() => { typingCommitted = false; render(); }, 220);
@@ -274,8 +285,9 @@ function makeSample() {
   else { for (let i = 0; i < 26; i++) { x.beginPath(); x.arc(px + (r() - 0.5) * 150, py - 300 + (r() - 0.5) * 130, 30 + r() * 34, 0, 7); x.fill(); } }
   return c;
 }
-function useImage(img) {
+function useImage(img, own = true) {
   {
+    const first = !state.started;
     if (state.started) commit();
     state.img = img; state.focusX = 50; state.focusY = 50; state.zoom = 1;
     document.body.dataset.mode = "studio";
@@ -285,7 +297,8 @@ function useImage(img) {
       state.genre = pickGenre(); state.content = freshContent(state.genre);
       syncFields(); syncChips();
     }
-    render();
+    // 自分の写真を入れたら、まず題名を書くところから
+    render().then(() => { if (own && first) openSheet("title"); });
   }
 }
 
@@ -685,7 +698,7 @@ const toggleGuide = () => { state.guide = !state.guide; syncLesson(); drawGuide(
 $("#guide-toggle").addEventListener("click", toggleGuide);
 $("#why").addEventListener("click", toggleGuide);
 $("#q-next").addEventListener("click", () => { nextQuest(); syncQuest(lessonMetrics()); });
-$("#try-sample").addEventListener("click", () => useImage(makeSample()));
+$("#try-sample").addEventListener("click", () => useImage(makeSample(), false));
 document.querySelectorAll("[data-hide]").forEach((b) => b.addEventListener("click", () => toggleHidden(b.dataset.hide)));
 $("#save").addEventListener("click", () => canvas.toBlob((b) => saveBlob(b, `${state.content.title || "poster"}.png`), "image/png"));
 

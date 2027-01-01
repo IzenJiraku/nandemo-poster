@@ -25,7 +25,7 @@ const STYLES = {
     extras(c, x, y, w, color) {
       const rv = c.reviews || [];
       if (w >= W * 0.7) {
-        rv.forEach(([q, src], i) => {
+        rv.slice(0, 2).forEach(([q, src], i) => {
           const rx = x + (i === 0 ? -w * 0.3 : w * 0.3);
           text(`“${q}”`, rx, y - 150, { weight: 500, size: 24, family: "'Noto Serif JP'", color, maxW: w * 0.42 });
           text(`― ${src}`, rx, y - 114, { size: 18, color, maxW: w * 0.42 });
