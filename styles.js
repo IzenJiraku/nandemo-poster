@@ -4,7 +4,7 @@
 const SH = (a = 0.5, b = 14) => ({ color: `rgba(0,0,0,${a})`, blur: b });
 const STYLES = {
   seishun: {
-    layouts: ["bottom", "vright", "corner", "frame", "split", "top", "arch", "polaroid", "triptych", "circle", "outline", "vcenter"],
+    layouts: ["yohaku", "margin", "bottom", "vright", "corner", "frame", "split", "top", "arch", "polaroid", "triptych", "circle", "outline", "vcenter"],
     photo() { grade({ sat: 1.15, bright: 1.05, mul: [1.08, 1.0, 0.86], add: [0.04, 0.02, 0] }); bloom(0.35); grain(0.08); },
     scrim: "40,28,15", paper: "#f4ecdc", ink: "#3b2a18", accent: "#e39b34",
     title: { family: "'Zen Maru Gothic'", weight: 700, color: "#fff8e8", shadow: SH(0.45, 18) },
@@ -14,14 +14,14 @@ const STYLES = {
     date: { family: "'Noto Sans JP'", weight: 900, color: "#ffdc8c", paperColor: "#c9761c" },
   },
   korean: {
-    layouts: ["top", "corner", "frame", "center", "vleft", "letterbox", "bottom", "arch", "billing", "quote", "polaroid", "triptych", "swiss", "vcenter"],
+    layouts: ["yohaku", "margin", "top", "corner", "frame", "center", "vleft", "letterbox", "bottom", "arch", "billing", "quote", "polaroid", "triptych", "swiss", "vcenter"],
     photo() { grade({ sat: 0.68, contrast: 0.82, bright: 1.04, mul: [0.95, 1.0, 1.0], add: [0.06, 0.07, 0.07] }); grain(0.1); },
     scrim: "20,24,26", scrimAlpha: 0.4, autoInk: true, autoInkThreshold: 135, paper: "#efefeb", ink: "#2a2d2e", accent: "#8a9a95",
     title: { family: "'Noto Serif JP'", weight: 500, color: "#ffffff", spacing: 0.22, scale: 0.8, shadow: SH(0.3, 10) },
     sub: { family: "'Gowun Batang'", weight: 400, color: "rgba(255,255,255,.92)", spacing: 0.3, shadow: SH(0.3, 8) },
-    tagline: { family: "'Noto Serif JP'", weight: 500, color: "#ffffff", spacing: 0.08, shadow: SH(0.3, 8) },
+    tagline: { family: "'Noto Serif JP'", weight: 400, color: "#ffffff", spacing: 0.16, shadow: SH(0.3, 8) },
     body: { family: "'Noto Sans JP'", color: "#ffffff", castSpacing: 0.12, dim: "rgba(255,255,255,.8)", shadow: SH(0.3, 8) },
-    date: { family: "'Noto Serif JP'", weight: 500, color: "#ffffff", spacing: 0.2, paperColor: "#2a2d2e" },
+    date: { family: "'Noto Serif JP'", weight: 400, color: "#ffffff", spacing: 0.3, paperColor: "#2a2d2e" },
     extras(c, x, y, w, color) {
       const rv = c.reviews || [];
       if (w >= W * 0.7) {
@@ -36,8 +36,8 @@ const STYLES = {
     },
   },
   knoir: {
-    layouts: ["casttop", "center", "stack", "letterbox", "vright", "split", "diagonal", "outline", "sideband", "filmstrip", "billing"],
-    photo() { grade({ sat: 0.18, contrast: 1.55, bright: 0.78, mul: [0.92, 0.98, 1.04] }); vignette(0.95); grain(0.16); },
+    layouts: ["yohaku", "casttop", "center", "stack", "letterbox", "vright", "split", "diagonal", "outline", "sideband", "filmstrip", "billing"],
+    photo() { grade({ sat: 0.18, contrast: 1.38, bright: 0.92, mul: [0.92, 0.98, 1.04] }); vignette(0.7); grain(0.16); },
     scrim: "0,0,0", paper: "#0c0c0d", ink: "#f0f0f0", accent: "#c8101c", bandInk: "#ffffff",
     dateSuffix: "  대개봉",
     title: { family: "'Yuji Boku'", weight: 400, color: "#ffffff", scale: 1.2, shadow: SH(0.9, 24), deco: "slash", paperColor: "#ffffff" },
@@ -48,16 +48,16 @@ const STYLES = {
   },
   horror: {
     layouts: ["bottom", "center", "top", "vright", "letterbox", "arch", "stack", "outline", "filmstrip", "circle", "vcenter", "quote"],
-    photo() { grade({ sat: 0.3, contrast: 1.35, bright: 0.72, mul: [0.8, 0.92, 0.95] }); vignette(0.9); grain(0.2); },
+    photo() { grade({ sat: 0.3, contrast: 1.3, bright: 0.82, mul: [0.8, 0.92, 0.95] }); vignette(0.75); grain(0.2); },
     scrim: "4,6,8", paper: "#08090a", ink: "#d8d8d4", accent: "#c40c0c",
     title: { family: "'Noto Serif JP'", weight: 900, color: "#c40c0c", spacing: 0.12, scale: 1.15, shadow: { color: "rgba(255,0,0,.35)", blur: 30 }, deco: "ghost", paperColor: "#c40c0c" },
     sub: { family: "'Cormorant Garamond'", weight: 700, color: "#c8c8c3", spacing: 0.35 },
     tagline: { family: "'Noto Serif JP'", weight: 500, color: "#e1e1dc" },
     body: { family: "'Noto Sans JP'", color: "#bdbdb8", dim: "#8f8f8a" },
-    date: { family: "'Cormorant Garamond'", weight: 700, color: "#dcdcd7", spacing: 0.06, paperColor: "#dcdcd7" },
+    date: { family: "'Cormorant Garamond'", weight: 700, color: "#dcdcd7", spacing: 0.1, scale: 1.25, paperColor: "#dcdcd7" },
   },
   suspense: {
-    layouts: ["bottom", "center", "split", "stack", "corner", "letterbox", "diagonal", "casttop", "outline", "filmstrip", "swiss", "quote", "billing"],
+    layouts: ["yohaku", "bottom", "center", "split", "stack", "corner", "letterbox", "diagonal", "casttop", "outline", "filmstrip", "swiss", "quote", "billing"],
     photo() { grade({ sat: 0.45, contrast: 1.45, bright: 0.85, mul: [0.9, 0.97, 1.06] }); vignette(0.6); grain(0.12); },
     scrim: "0,0,0", paper: "#111315", ink: "#f2f2f2", accent: "#d4111e", bandInk: "#ffffff",
     title: { family: "'Noto Sans JP'", weight: 900, color: "#ffffff", spacing: 0.06, shadow: SH(0.8, 20), deco: "redline", paperColor: "#ffffff" },
@@ -67,7 +67,7 @@ const STYLES = {
     date: { family: "'Noto Sans JP'", weight: 900, color: "#e3202c", spacing: 0.05 },
   },
   romance: {
-    layouts: ["bottom", "top", "frame", "arch", "vright", "corner", "polaroid", "circle", "triptych", "vcenter"],
+    layouts: ["yohaku", "margin", "bottom", "top", "frame", "arch", "vright", "corner", "polaroid", "circle", "triptych", "vcenter"],
     photo() { grade({ sat: 0.9, contrast: 0.9, bright: 1.12, mul: [1.05, 0.96, 1.0], add: [0.06, 0.03, 0.06] }); bloom(0.5); grain(0.05); },
     scrim: "70,35,55", paper: "#f7eaef", ink: "#5a2c40", accent: "#d97a9b",
     title: { family: "'Shippori Mincho B1'", weight: 800, color: "#ffffff", shadow: { color: "rgba(90,30,60,.6)", blur: 22 } },
@@ -117,7 +117,7 @@ const STYLES = {
     },
   },
   taiwan: {
-    layouts: ["top", "polaroid", "corner", "frame", "bottom", "vright", "triptych", "circle"],
+    layouts: ["yohaku", "margin", "top", "polaroid", "corner", "frame", "bottom", "vright", "triptych", "circle"],
     photo() { grade({ sat: 0.95, contrast: 0.88, bright: 1.12, mul: [0.97, 1.03, 1.0], add: [0.05, 0.07, 0.06] }); bloom(0.4); grain(0.07); },
     scrim: "20,40,40", scrimAlpha: 0.45, autoInk: true, autoInkThreshold: 140, paper: "#f2f5ef", ink: "#24433f", accent: "#2f8f83",
     title: { family: "'Klee One'", weight: 600, color: "#ffffff", spacing: 0.06, shadow: SH(0.35, 12) },
@@ -127,18 +127,18 @@ const STYLES = {
     date: { family: "'Klee One'", weight: 600, color: "#ffffff", paperColor: "#2f8f83" },
   },
   minitheater: {
-    layouts: ["corner", "billing", "frame", "swiss", "top", "quote", "triptych", "letterbox", "polaroid"],
+    layouts: ["yohaku", "margin", "corner", "billing", "frame", "swiss", "top", "quote", "triptych", "letterbox", "polaroid"],
     photo() { grade({ sat: 0.75, contrast: 0.92, bright: 0.98, mul: [1.0, 0.99, 0.95], add: [0.03, 0.03, 0.02] }); grain(0.14); },
     scrim: "18,16,14", scrimAlpha: 0.7, autoInk: true, autoInkThreshold: 150, paper: "#ecebe6", ink: "#1d1c1a", accent: "#1d1c1a",
     title: { family: "'Zen Old Mincho'", weight: 700, color: "#ffffff", spacing: 0.08, scale: 0.85, shadow: SH(0.3, 10) },
     sub: { family: "'Cormorant Garamond'", weight: 500, color: "rgba(255,255,255,.9)", spacing: 0.15 },
     tagline: { family: "'Zen Old Mincho'", weight: 700, color: "#ffffff", shadow: SH(0.3, 8) },
     body: { family: "'Noto Sans JP'", color: "#ffffff", dim: "rgba(255,255,255,.75)" },
-    date: { family: "'Cormorant Garamond'", weight: 600, color: "#ffffff", spacing: 0.2, paperColor: "#1d1c1a" },
+    date: { family: "'Cormorant Garamond'", weight: 600, color: "#ffffff", spacing: 0.2, scale: 1.2, paperColor: "#1d1c1a" },
     extras(c, x, y, w, color) { festivalLaurels(c, x, y, color, w > W * 0.6 ? 3 : 1, 0.85); },
   },
   nouvelle: {
-    layouts: ["frame", "split", "swiss", "corner", "top", "polaroid", "circle", "band"],
+    layouts: ["yohaku", "margin", "frame", "split", "swiss", "corner", "top", "polaroid", "circle", "band"],
     photo() { grade({ sat: 0.85, contrast: 1.08, bright: 1.0, mul: [1.04, 0.99, 0.94], add: [0.03, 0.02, 0.0] }); grain(0.12); },
     scrim: "25,20,30", paper: "#f3efe6", ink: "#1b2a5c", accent: "#d32f2f",
     title: { family: "'Zen Old Mincho'", weight: 900, color: "#ffffff", shadow: SH(0.4, 12), paperColor: "#d32f2f" },
@@ -184,7 +184,7 @@ const STYLES = {
     date: { family: "'Anton'", weight: 400, color: "#ffb02e", spacing: 0.06, paperColor: "#ff4a1c" },
   },
   mystery: {
-    layouts: ["frame", "center", "bottom", "letterbox", "circle", "swiss", "ticket", "quote"],
+    layouts: ["yohaku", "frame", "center", "bottom", "letterbox", "circle", "swiss", "ticket", "quote"],
     photo() { grade({ sat: 0.55, contrast: 1.15, bright: 0.86, mul: [0.9, 0.98, 1.02], add: [0.0, 0.02, 0.03] }); vignette(0.7, "5,15,20"); grain(0.15); },
     scrim: "6,16,22", paper: "#ece4d2", ink: "#16303a", accent: "#c9a14a",
     title: { family: "'Zen Old Mincho'", weight: 900, color: "#f4ead3", spacing: 0.06, shadow: SH(0.7, 16), deco: "box", paperColor: "#16303a" },
@@ -194,7 +194,7 @@ const STYLES = {
     date: { family: "'Zen Old Mincho'", weight: 700, color: "#c9a14a", paperColor: "#16303a" },
   },
   doc: {
-    layouts: ["corner", "split", "swiss", "quote", "triptych", "frame", "billing"],
+    layouts: ["yohaku", "margin", "corner", "split", "swiss", "quote", "triptych", "frame", "billing"],
     photo() { grade({ sat: 0.82, contrast: 1.02, bright: 1.0 }); grain(0.06); },
     scrim: "0,0,0", scrimAlpha: 0.75, paper: "#f5f5f2", ink: "#111111", accent: "#e8442d",
     title: { family: "'Noto Sans JP'", weight: 900, color: "#ffffff", spacing: 0.02, shadow: SH(0.4, 10), paperColor: "#111111" },
@@ -205,7 +205,7 @@ const STYLES = {
     extras(c, x, y, w, color) { festivalLaurels(c, x, y, color, w > W * 0.6 ? 2 : 1, 0.85); },
   },
   fantasy: {
-    layouts: ["center", "arch", "circle", "top", "bottom", "vcenter", "outline"],
+    layouts: ["yohaku", "center", "arch", "circle", "top", "bottom", "vcenter", "outline"],
     photo() { grade({ sat: 1.05, contrast: 1.05, bright: 1.0, split: { shadow: [0.06, 0.0, 0.14], high: [0.1, 0.07, -0.02] } }); bloom(0.55); vignette(0.55, "20,0,40"); grain(0.06); },
     scrim: "18,8,40", paper: "#1b1230", ink: "#f4e6c4", accent: "#e6c46a",
     title: { family: "'Kaisei Decol'", weight: 700, color: "#fff4d0", fill: "gold", shadow: { color: "rgba(255,210,120,.7)", blur: 30 }, spacing: 0.04, paperColor: "#e6c46a" },

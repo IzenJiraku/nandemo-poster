@@ -58,7 +58,7 @@ function draw(st) {
   ctx.save(); ctx.clearRect(0, 0, W, H);
   drawPhoto();
   S.photo();
-  BASE = S.autoInk ? ctx.getImageData(0, 0, W, H).data : null;
+  BASE = ctx.getImageData(0, 0, W, H).data;   // 明るさ・静かさの判定に使う
   // 消している項目は空にして渡す（構図側で直接使っている所もあるため）
   const c = { ...state.content, note: GENRES[state.genre].rating ? state.content.note : null };
   const hd = state.hidden;
@@ -578,6 +578,7 @@ async function updateBasketCount() {
 // 上映表の一本の「構成」（ジャンル・構図・書体・色調・消した項目・動かした位置）を今の写真に当てはめる
 function applyDesign(d) {
   commit();
+  d = { ...d, layout: LAYOUTS[d.layout] ? d.layout : "bottom", genre: GENRES[d.genre] ? d.genre : state.genre };
   const changeGenre = d.genre !== state.genre;
   Object.assign(state, { genre: d.genre, layout: d.layout, usedLayout: d.layout, titleFont: d.titleFont, gradeKey: d.gradeKey,
     hidden: new Set(d.hidden || []), offsets: structuredClone(d.offsets || {}), offLayout: d.layout });
@@ -667,7 +668,7 @@ document.addEventListener("keydown", (e) => {
   if ((e.metaKey || e.ctrlKey) && e.key === "z" && !e.target.matches("input")) { e.preventDefault(); undo(); }
 });
 
-for (const k of Object.keys(STYLES)) STYLES[k].layouts = STYLES[k].layouts.filter((l) => !["casttop", "billing", "quote"].includes(l));
+for (const k of Object.keys(STYLES)) STYLES[k].layouts = STYLES[k].layouts.filter((l) => LAYOUTS[l]);
 buildChips();
 buildSelect($("#layout"), [["auto", "ジャンルに合わせる（自動）"], ...Object.entries(LAYOUTS).map(([k, l]) => [k, l.label])], (v) => { state.layout = v; state.usedLayout = null; });
 buildSelect($("#title-font"), Object.entries(TITLE_FONTS).map(([k, v]) => [k, v.label]), (v) => { state.titleFont = v; });

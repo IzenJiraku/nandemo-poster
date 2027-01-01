@@ -114,7 +114,7 @@ const GENRES = {
     taglines: ["あの秋、パンの匂いだけが本当のことを知っていた。", "言えなかったことは、全部ここに置いてきた。", "十七歳の僕らは、まだ何者でもなかった。",
       "この坂をのぼりきったら、きっと大人になる。", "忘れたくない一日が、ひとつだけある。", "走れ。夏が終わる前に。", "好きだった。ただ、それだけだった。",
       "放課後は、永遠に続くと思っていた。", "ぼくらの青は、まだ乾いていない。", "あの日の約束、まだ有効ですか。"],
-    date: (d = futureDate()) => `${d.getFullYear()}年 ${seasonOf(d)}、全国ロードショー`,
+    date: (d = futureDate()) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${WEEK[d.getDay()]}）公開`,
   },
   taiwan: {
     label: "台湾青春", tone: "quiet",
@@ -133,7 +133,7 @@ const GENRES = {
     taglines: ["何も起きない日々が、いちばん愛おしかった。", "あの日の私に、会いにいく。", "季節はめぐっても、きみは戻らない。",
       "ありふれた午後に、奇跡はあった。", "ここにいたことを、誰かが覚えていてくれたら。", "大丈夫じゃなくても、大丈夫。",
       "さよならの代わりに、ごはんを作った。", "私たちは、まだ途中にいる。"],
-    date: (d = futureDate()) => { return `${d.getFullYear()}年${d.getMonth() + 1}月 公開`; },
+    date: (d = futureDate()) => { return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; },
   },
   knoir: {
     label: "韓国ノワール", tone: "bold",
@@ -142,7 +142,7 @@ const GENRES = {
       ["地下の王", "지하의 왕"], ["雨の追跡者", "비의 추격자"], ["審判の日", "심판의 날"]],
     taglines: ["生き残るのは、ただひとり。", "この街では、正義も金で買える。", "信じた瞬間、終わる。", "復讐は、まだ始まってもいない。",
       "最後に笑うのは、誰だ。", "悪には、悪で。", "守るために、すべてを壊す。", "この夜が、明けることはない。"],
-    date: (d = futureDate()) => { return `${d.getFullYear()}.${d.getMonth() + 1}`; },
+    date: (d = futureDate()) => { return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")}`; },
   },
   minitheater: {
     label: "ミニシアター", tone: "quiet",
@@ -170,8 +170,7 @@ const GENRES = {
     gen: [G.darkPlace, G.ordThing],
     taglines: ["その店は、百年前から一度も閉まったことがない。", "振り向いたら、終わり。", "あの窓に、誰かいる。", "この写真を撮ったのは、誰？",
       "夜になると、道がひとつ増える。", "決して、名前を呼んではいけない。", "あなたの後ろにも、きっと。", "見つけたら、見つかる。"],
-    date: (d = futureDate()) => { return `${d.getMonth() + 1}.${d.getDate()} ${WEEK_EN[d.getDay()]}`; },
-    rating: () => pick(["R15+　深夜上映のみ", "PG12　ひとりで観ないでください", "R15+", "R18+　閲覧注意"]),
+    date: (d = futureDate()) => { return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${WEEK_EN[d.getDay()]}`; },
   },
   suspense: {
     label: "サスペンス", tone: "bold",
@@ -221,7 +220,7 @@ const GENRES = {
     titles: [["星降る街の物語", "TALE OF THE STARFALL TOWN"], ["魔法使いのパン屋", "THE WIZARD'S BAKERY"], ["時を渡る手紙", "THE LETTER ACROSS TIME"],
       ["銀色の森", "THE SILVER FOREST"], ["月の図書館", "LIBRARY OF THE MOON"], ["竜と銀杏の王国", "KINGDOM OF DRAGON AND GINKGO"], ["夜明けの魔法", "DAWN MAGIC"]],
     taglines: ["この街では、千年に一度だけ魔法が戻ってくる。", "扉の向こうは、もうひとつの世界。", "信じた者だけが、見つけられる。", "その願い、叶えてしんぜよう。"],
-    date: (d = futureDate()) => `${d.getFullYear()}年 ${holidayOf(d)} 全国ロードショー`,
+    date: (d = futureDate()) => `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日 ロードショー`,
   },
   action: {
     label: "80sアクション", tone: "bold",
@@ -244,14 +243,14 @@ const GENRES = {
     titles: [["この街のパン", "BREAD OF THIS TOWN"], ["百年続く店", "A HUNDRED-YEAR SHOP"], ["銀杏並木の一年", "A YEAR UNDER THE GINKGO"],
       ["名もなき日々", "NAMELESS DAYS"], ["朝五時の仕込み", "5 A.M. PREP"], ["路地の記憶", "MEMORIES OF THE ALLEY"], ["働く手", "WORKING HANDS"]],
     taglines: ["これは、あなたの街の物語かもしれない。", "変わらないために、毎日変わり続ける。", "カメラは、3年間まわり続けた。", "普通の人の、普通じゃない毎日。"],
-    date: (d = futureDate()) => { return `${d.getFullYear()}年${d.getMonth() + 1}月 ${pick(["ポレポレ座", "坂の上シネマ", "名画座ひかり", "銀杏シアター"])}ほか全国順次公開`; },
+    date: (d = futureDate()) => { return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日（${WEEK[d.getDay()]}）公開`; },
   },
   jidai: {
     label: "時代劇", tone: "bold",
     titles: [["月下の刃", "MOONLIT BLADE"], ["京の鬼", "THE DEMON OF KYO"], ["無宿の侍", "THE WANDERING SAMURAI"], ["雪の果て", "END OF SNOW"],
       ["鴨川残照", "AFTERGLOW ON THE KAMO"], ["百年の仇", "A CENTURY OF VENGEANCE"], ["斬る", "KIRU"], ["夜叉の道", "PATH OF THE YAKSHA"]],
     taglines: ["斬るか、斬られるか。", "この刀に、恥はない。", "その夜、京の都が燃えた。", "誓いは、血よりも重い。", "義のために、生きる。"],
-    date: (d = futureDate()) => { return `令和${kanjiNum(d.getFullYear() - 2018)}年 ${eraSeason(d)} 大公開`; },
+    date: (d = futureDate()) => { return `令和${kanjiNum(d.getFullYear() - 2018)}年 ${kanjiNum(d.getMonth() + 1)}月${kanjiNum(d.getDate())}日 公開`; },
   },
   showa: {
     label: "昭和レトロ", tone: "fun",
@@ -259,7 +258,7 @@ const GENRES = {
       ["さらば青春の街", "FAREWELL, YOUTH TOWN"], ["夜汽車", "NIGHT TRAIN"], ["若者たちの季節", "SEASON OF THE YOUNG"], ["東京ど真ん中", "DEAD CENTER OF TOKYO"]],
     taglines: ["あの頃、この街には夢があった。", "涙と笑いの、人情巨編。", "男は黙って、パンを焼く。", "ふるさとは、いつも遠くにありて。",
       "総天然色　大感動作！", "全国民、待望の映画化！"],
-    date: (d = futureDate()) => { return `昭和${kanjiNum(d.getFullYear() - 1925)}年 ${kanjiNum(d.getMonth() + 1)}月 封切`; },
+    date: (d = futureDate()) => { return `昭和${kanjiNum(d.getFullYear() - 1925)}年 ${kanjiNum(d.getMonth() + 1)}月${kanjiNum(d.getDate())}日 封切`; },
   },
 };
 
