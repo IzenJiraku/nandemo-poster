@@ -85,16 +85,18 @@ function grain(amount) {
 
 // ---- 文字を読みやすくするための影（スクリム） ----
 let S = null; // 描画中のジャンルスタイル
+// 直線のグラデーションは境目が帯に見えるので、ゆるやかに立ち上がる曲線で重ねる
+function easeStops(g, a, flip) {
+  for (let i = 0; i <= 8; i++) { const t = i / 8, v = t * t * (3 - 2 * t) * a; g.addColorStop(flip ? 1 - t : t, `rgba(${S.scrim},${v.toFixed(3)})`); }
+}
 function scrimBottom(from, alpha = 0.92) {
-  const a = alpha * (S.scrimAlpha ?? 1);
   const g = ctx.createLinearGradient(0, H * from, 0, H);
-  g.addColorStop(0, `rgba(${S.scrim},0)`); g.addColorStop(1, `rgba(${S.scrim},${a})`);
+  easeStops(g, alpha * (S.scrimAlpha ?? 1), false);
   ctx.fillStyle = g; ctx.fillRect(0, H * from, W, H * (1 - from));
 }
 function scrimTop(to, alpha = 0.85) {
-  const a = alpha * (S.scrimAlpha ?? 1);
   const g = ctx.createLinearGradient(0, 0, 0, H * to);
-  g.addColorStop(0, `rgba(${S.scrim},${a})`); g.addColorStop(1, `rgba(${S.scrim},0)`);
+  easeStops(g, alpha * (S.scrimAlpha ?? 1), true);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H * to);
 }
 function scrimRadial(x, y, r, alpha = 0.6) {
@@ -472,6 +474,94 @@ function extras(c, x, y, w, onPaper = false) {
   autoInk(y - 180, y + 120);
   S.extras(c, x, y, w, onPaper ? S.ink : AUTO_DARK ? "#26292b" : "#ffffff");
   AUTO_DARK = false;
+}
+
+// =====================================================================
+// 組みの部品：タイトル・コピー・公開日を、幅に合わせて組む
+// =====================================================================
+// タイトル：幅 w に合う大きさにし、長いときは2〜3行に割る。{top, bottom, size, width} を返す
+const LINE_DECOS = ["slash", "redline", "box", "seal", "underline"];
+function titleBlock(c, x, y, { w = W * 0.76, max = 160, align = "center", anchor = "top", onPaper = false, lines = 3, lead = 1.2, sub = true } = {}) {
+  const t = S.title, sc = t.scale || 1, n0 = [...(c.title || "")].length;
+  const cap = max * sc * (n0 <= 2 ? 1.5 : n0 === 3 ? 1.2 : 1);   // 一、二文字の題は大きく置く
+  const hasSub = sub && !!c.en && !HIDE.has("en");
+  if (!c.title || HIDE.has("title")) {
+    if (hasSub) drawSub(c, x, y + 30, { size: 30, align, maxW: w, onPaper });
+    return { top: y, bottom: y, size: 0, width: 0 };
+  }
+  if (t.deco === "seal") w *= 0.86;         // 落款のぶんを空ける
+  if (t.deco === "box") w *= 0.9;
+  const fitSize = (str) => { setFont(t.weight, 100, t.family); return Math.min(cap, (w / Math.max(1, spacedWidth(str, 100 * (t.spacing || 0)))) * 100); };
+  let ls = [c.title], s = fitSize(c.title);
+  if (lines > 1 && [...c.title].length >= 6 && s < cap * 0.72) {
+    const sp = splitTitle(c.title).slice(0, lines);
+    if (sp.length > 1) { const s2 = Math.min(...sp.map(fitSize)); if (s2 > s * 1.2) { ls = sp; s = s2; } }
+  }
+  const h = s + (ls.length - 1) * s * lead;
+  const ss = Math.min(40, Math.max(24, s * 0.26)), subH = hasSub ? ss * 1.9 : 0;
+  const top = anchor === "top" ? y : anchor === "bottom" ? y - h - subH : y - (h + subH) / 2;
+  const saved = S; let width = 0;
+  ls.forEach((line, i) => {
+    const solo = ls.length === 1, last = i === ls.length - 1;
+    const deco = !solo && LINE_DECOS.includes(t.deco) && (!last || t.deco === "box" || t.deco === "redline") ? null : t.deco;
+    S = { ...saved, title: { ...t, deco } };
+    const r = drawTitle({ ...c, title: line }, x, top + s * 0.88 + i * s * lead, { size: s / sc, align, maxW: w + 6, onPaper });
+    width = Math.max(width, (r && r.width) || 0);
+  });
+  S = saved;
+  if (hasSub) drawSub(c, x, top + h + ss * 1.3, { size: ss, align, maxW: w, onPaper });
+  const pad = t.deco === "box" && ls.length === 1 ? s * 0.28 : 0;   // 囲みのぶん、下を空ける
+  return { top: top - pad, bottom: top + h + subH + pad, size: s, width };
+}
+// コピー：幅に収まらなければ、句読点で2〜3行に割る
+function taglineBlock(c, x, y, { w = W * 0.82, size = 44, align = "center", anchor = "top", onPaper = false, lead = 1.7, max = 3 } = {}) {
+  if (!c.tagline || HIDE.has("tagline")) return { top: y, bottom: y, lines: 0 };
+  const s = S.tagline;
+  if (s.bubble && !onPaper) {
+    const top = anchor === "top" ? y : anchor === "bottom" ? y - size * 2.2 : y - size * 1.1;
+    drawTagline(c, x, top + size * 1.45, { size, align, maxW: w });
+    return { top, bottom: top + size * 2.6, lines: 1 };
+  }
+  setFont(s.weight, size, s.family);
+  const wd = (str) => spacedWidth(str, size * (s.spacing || 0));
+  let ls = [c.tagline];
+  if (wd(c.tagline) > w) {
+    const n = [...c.tagline].length;
+    for (const k of [2, 3]) {
+      const sp = splitPhrases(c.tagline, Math.ceil(n / k) + 2);
+      if (sp.length > 1 && sp.length <= max) { ls = sp; if (sp.every((l) => wd(l) <= w)) break; }
+    }
+    if (!ls.every((l) => wd(l) <= w)) {
+      // 句読点のあとで切りながら、行数の上限まで詰める
+      const toks = c.tagline.match(/[^、。！？!?\s]+[、。！？!?\s]*/g) || [c.tagline];
+      const lim = Math.max(w, (wd(c.tagline) / max) * 1.08);
+      const out = [""];
+      toks.forEach((tk) => { const cur = out[out.length - 1]; if (cur && wd(cur + tk) > lim && out.length < max) out.push(tk); else out[out.length - 1] = cur + tk; });
+      if (out.length > 1) ls = out.map((l) => l.trim());
+    }
+  }
+  const h = size + (ls.length - 1) * size * lead;
+  const top = anchor === "top" ? y : anchor === "bottom" ? y - h : y - h / 2;
+  ls.forEach((line, i) => drawTagline({ ...c, tagline: line }, x, top + size * 0.86 + i * size * lead, { size, align, maxW: w, onPaper }));
+  return { top, bottom: top + h, lines: ls.length };
+}
+// 下の段：公開日（y がベースライン）。出演・監督・サブは、書いてあるときだけその上に小さく。上端の y を返す
+function footer(c, x, y, { align = "center", onPaper = false, size = 44, w = W - 168, sub = false } = {}) {
+  let top = y;
+  if (c.date && !HIDE.has("date")) { drawDate(c, x, y, { size, align, onPaper }); top = y - size; }
+  let yy = top - 34;
+  if (creditsText(c) && !HIDE.has("credits")) { drawCredits(c, x, yy, { size: 24, align, maxW: w, onPaper }); top = yy - 24; yy -= 48; }
+  if (c.cast && !HIDE.has("cast")) { drawCast(c, x, yy, { size: 30, align, maxW: w, onPaper }); top = yy - 30; yy -= 54; }
+  if (sub && c.en && !HIDE.has("en")) { drawSub(c, x, yy, { size: 28, align, maxW: w, onPaper }); top = yy - 28; }
+  return top;
+}
+// 細い罫（区切りの一本）
+function rule(x, y, len, { align = "center", onPaper = false, alpha = 0.75, weight = 2 } = {}) {
+  ctx.save();
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = onPaper ? S.ink : AUTO_DARK ? "#24272a" : "#ffffff";
+  ctx.fillRect(align === "center" ? x - len / 2 : align === "right" ? x - len : x, y, len, weight);
+  ctx.restore();
 }
 
 // 各項目の描画に「役割」をつけ、消している項目は描かない
